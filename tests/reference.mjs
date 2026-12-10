@@ -16,6 +16,7 @@ const want = {
   'ours, share of Xi0 [%]': '20.0',
   'forecast used by the page [kJ]': '921.74',
   'R steady state T* [K]': '621.43',
+  'R at T*: heat pump / lift [kW]': '2.494 / 1.446',
 };
 
 function check(page) {
@@ -23,8 +24,8 @@ function check(page) {
   const a = src.indexOf('const TI=300'), b = src.indexOf('// ================= colours');
   if (a < 0 || b < a) { console.log(`FAIL  ${page}: physics block not found`); return 1; }
   const noStorage = { getItem: () => null, setItem: () => {} };
-  const { D, lim, mk, stepTwin, rk4, Tstar, forecastOurs, GR } = new Function('localStorage', src.slice(a, b) +
-    ';return {D,lim,mk,stepTwin,rk4,Tstar,forecastOurs,GR};')(noStorage);
+  const { D, lim, mk, stepTwin, rk4, Tstar, forecastOurs, rates, TI, GR } = new Function('localStorage', src.slice(a, b) +
+    ';return {D,lim,mk,stepTwin,rk4,Tstar,forecastOurs,rates,TI,GR};')(noStorage);
   const L = lim(D), m = v => v / (D.m * GR) * 1000;          // kJ -> height in m
   const R = mk(true);
   for (let t = 0; t < 12000; t++) stepTwin(R, 1);
@@ -41,6 +42,8 @@ function check(page) {
     'ours, share of Xi0 [%]': (100 * y[1] / L.X0).toFixed(1),
     'forecast used by the page [kJ]': forecastOurs(D).toFixed(2),
     'R steady state T* [K]': Tstar(D).toFixed(2),
+    // price of lawfulness: least work of a reversible heat pump doing the rod's job, -T∞·Ṡgen,rod
+    'R at T*: heat pump / lift [kW]': (r => `${(-TI * r.Sr).toFixed(3)} / ${r.P.toFixed(3)}`)(rates(Tstar(D), D, true)),
   };
   let fail = 0;
   console.log(`\n${page}`);

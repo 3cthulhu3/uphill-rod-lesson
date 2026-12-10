@@ -17,7 +17,7 @@ Design challenge 1 on slide 5-6 of the course notes asks for a perpetuum mobile 
 
 Everything else, the engine model, the heat exchangers, the block and the load, is shared. On its own the rod breaks the Clausius statement; driving the engine, it becomes a PM2 and breaks the Kelvin–Planck statement. In universe R the machine settles into a steady state and lifts the load for ever, paid for entirely by the rod's negative entropy generation. In ours the same rod is a leak whose lost work the Gouy–Stodola theorem prices exactly.
 
-The question the lesson trains is the one a designer must ask of any claimed machine: *which term of which balance would have to change sign for this to work?*
+The question the lesson trains is the one a designer must ask of any claimed machine: *which term of which balance would have to change sign for this to work, and what would it cost to make it lawful?* In universe R the price is the rod's exergy creation, −T∞ Ṡ_gen,rod: the least work a heat pump doing the rod's job would need. In the default design that is 2.49 kW at the steady state, against 1.45 kW of lift; made lawful, the machine consumes the difference, the lost work in its heat exchangers.
 
 Universe R is our universe with one alien material: only the rod conducts heat uphill, while the heat exchangers obey Fourier. That is exactly the device of the design challenge; a universe in which every conductor ran uphill would need a lesson of its own.
 
@@ -30,7 +30,7 @@ The page follows Predict–Observe–Explain (White and Gunstone 1992). The simu
 2. **Prediction.** Three committed predictions: how high the load rises in our universe, what the block does in R, and where most of the block's exergy ends up. They are checked once the run has reached t ≥ 4000 s.
 3. **Simulation.** Twin animated test stands on a shared height scale; lift against time with two limits and a benchmark; block temperature with the predicted steady state of R.
 4. **Balances.** A question on which statement the rod and the machine break, then, row by row with both universes side by side: the energy and entropy balances, entropy generation term by term on one diverging scale (a bar left of zero is a term the second law classes as impossible), a T–Ṡ flow diagram whose rectangle area is the power, and the exergy budget as a Sankey diagram.
-5. **Outcome.** What each universe's machine turned into, and which equation decided it.
+5. **Outcome.** What each universe's machine turned into, which equation decided it, and the price of making R's machine lawful.
 6. **Design questions.** Three questions checked live against the current design, with worked analyses, including the trade-off curve that the rod draws between the two universes.
 7. **Check your understanding.** Design challenges 2 and 3 of slide 5-6 as transfer questions, and the four concept questions again, compared with the answers from the start.
 8. **Model and sources.** Equations, numerical method, verification, and a button that copies the run as CSV.
@@ -54,6 +54,7 @@ The page follows Predict–Observe–Explain (White and Gunstone 1992). The simu
 | Max-power benchmark C(√T₀ − √T∞)² | 2573.59 kJ (525 m) |
 | Universe R passes the benchmark / Ξ₀ / the block's energy | t = 1960 s / 3460 s / 10 863 s |
 | Universe R, steady state T* | 621.43 K |
+| Universe R at T*: heat pump in place of the rod / lift | 2.49 kW / 1.45 kW |
 | Our universe, final lift | 921.74 kJ (188 m, 20.0 % of Ξ₀) |
 
 ## Using it
@@ -90,7 +91,7 @@ This is an independent teaching project by d3st. It is not an official publicati
 | Path | What it is |
 |---|---|
 | `index.html` | The lesson: markup, styles and simulation in one file |
-| `v1.html` | The same lesson and the same physics in its earlier layout, kept for reference |
+| `v1.html` | An earlier version of the lesson in its earlier layout, same physics, kept for reference |
 | `fonts/` | Literata variable font (latin, latin-ext, greek subsets) and its licence |
 | `tests/reference.mjs` | Checks the reference numbers against the physics of both pages |
 | `.github/workflows/reference.yml` | Runs that check on every push |

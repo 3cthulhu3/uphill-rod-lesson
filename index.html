@@ -86,7 +86,7 @@ sup{font-size:.7em;vertical-align:.45em}
 <div class="objs">
 <div><b>Locate the impossibility</b>Find, term by term, the entropy generation in (B2) that makes a machine impossible, and name the statement of the second law it breaks (5&#8209;3, 5&#8209;4, 5&#8209;6, 5&#8209;7).</div>
 <div><b>Read two limits and a benchmark</b>Bound the work a finite hot body can deliver by its energy and by its exergy (6&#8209;15, 6&#8209;16), and compare it with the work at maximum power, a benchmark beyond the notes (D4).</div>
-<div><b>Price every loss</b>Turn each irreversibility into lost work with the Gouy–Stodola theorem, T<sub>∞</sub>Ṡ<sub>gen</sub> (5&#8209;12, 5&#8209;14, 6&#8209;22).</div>
+<div><b>Price every loss</b>Turn each irreversibility into lost work with the Gouy–Stodola theorem, T<sub>∞</sub>Ṡ<sub>gen</sub>, and price what it would cost to make the impossible machine lawful (5&#8209;12, 5&#8209;14, 6&#8209;22).</div>
 </div>
 <nav class="path" aria-label="Lesson path"><a href="#setup">1 Set-up</a><a href="#predict">2 Prediction</a><a href="#run">3 Simulation</a><a href="#explain">4 Balances</a><a href="#became">5 Outcome</a><a href="#design">6 Design questions</a><a href="#understand">7 Check your understanding</a><a href="#notes">8 Model and sources</a></nav>
 <details class="prechk" id="pre"><summary>Before you start (optional, about 2 minutes): four questions, asked again in section 7</summary>
@@ -97,6 +97,7 @@ sup{font-size:.7em;vertical-align:.45em}
 <div class="setwrap" id="setup">
 <h2>1 Set-up</h2>
 <p class="lead">Design challenge 1 on slide 5&#8209;6 asks for a perpetuum mobile of the second kind (PM2, 5&#8209;4) built from an alien material that conducts heat from cold to hot. This lesson builds it twice: in universe R the rod is made of that material (A1), in ours it obeys Fourier (C1).</p>
+<p class="lead" style="color:var(--ink)">The question throughout: <em>which term of which balance must change sign for the machine to work, and what would it cost to make it lawful?</em></p>
 <div class="setup">
 <div><div class="sk"><svg id="sk" role="img" aria-label="System sketch: hot block, engine, rod, room and load, with the system boundary"></svg></div>
 <p class="lead" style="margin-top:8px">Hot block: heat capacity C, starting at T<sub>0</sub>. Dashed: the system boundary of every balance on this page. It runs just inside the room, so all heat crosses it at T<sub>∞</sub> (5&#8209;9, 6&#8209;15).</p></div>
@@ -526,7 +527,7 @@ function explain(){const rr=rates(R.y[0],D,true),rO=rates(O.y[0],D,false),t0=sim
   const bar=(lab,v,t)=>{const p=Math.abs(v)/sc*50,neg=v<0;return`<div class="row ${t?'tot':''}"><span>${lab}</span><span class="track"><span class="b" data-st style="${ST(`${neg?'right':'left'}:50%;width:${p.toFixed(2)}%;background:${neg?'var(--ali)':'var(--heat)'}`)}"></span><span class="zero"></span></span><span class="v num">${V(f(v*1000,2))}</span></div>`};
   const sn=v=>(v<-5e-13?'−':'')+f(Math.abs(v),2),sa=(r.Qr-r.Qm)/TI*1000,sg=tot*1000,st=Math.abs(dU)<.01,Tq=Tstar(D),stl=isFinite(Tq)&&Math.abs(w.y[0]-Tq)<1;  // settled: the same test as the story
   paint($('bal'+k),`<div class="bal"><b>Energy (B1).</b> C dT<sub>h</sub>/dt = Q̇<sub>rod</sub> − Q̇<sub>−</sub> − Ẇ = ${V(sn(r.Qr))} − ${V(f(r.Qm,2))} − ${V(f(r.P,2))} = <span class="num">${V(sn(dU))} kW</span>${st?' (steady)':''}.</div><div class="bal"><b>Entropy (B2).</b> (C/T<sub>h</sub>) dT<sub>h</sub>/dt = (Q̇<sub>rod</sub> − Q̇<sub>−</sub>)/T<sub>∞</sub> + Ṡ<sub>gen</sub> = ${V(sn(sa))} ${V(sg<-5e-13?'−':'+')} ${V(f(Math.abs(sg),2))} = <span class="num">${V(sn(sa+sg))} W/K</span>.</div>`);
-  paint($('gen'+k),`<div class="dv">${bar('Hot exchanger',r.Sh)}${bar('Engine core',0)}${bar('Cold exchanger',r.Sc)}${bar(w.alien?'Rod, uphill':'Rod, leak',r.Sr)}${bar('Whole lab',tot,true)}</div>${w.alien&&r.P>0?`<p class="mute" style="font-size:14px;margin-top:6px">Steady-state check of (D3): −Ẇ/T<sub>∞</sub> = ${V(f(-r.P/TI*1000,2))} W/K${stl?' = Ṡ<sub>gen</sub> ✓':' (reached once the block settles)'}</p>`:''}`);
+  paint($('gen'+k),`<div class="dv">${bar('Hot exchanger',r.Sh)}${bar('Engine core',0)}${bar('Cold exchanger',r.Sc)}${bar(w.alien?'Rod, uphill':'Rod, leak',r.Sr)}${bar('Whole lab',tot,true)}</div>${w.alien&&r.P>0?`<p class="mute" style="font-size:14px;margin-top:6px">Steady-state check of (D3): −Ẇ/T<sub>∞</sub> = ${V(f(-r.P/TI*1000,2))} W/K${stl?' = Ṡ<sub>gen</sub> ✓':' (reached once the block settles)'}</p><p class="mute" style="font-size:14px;margin-top:2px">Price of making it lawful, now: a reversible heat pump in place of the rod would need ${V(f(-TI*r.Sr,2))} kW; the engine delivers ${V(f(r.P,2))} kW.</p>`:''}`);
   tsd($('ts'+k),w,r,col);
   const xb=xbud(w);if(!t0){paint($('xl'+k),xb.legend);sankey($('xs'+k),xb)}
   paint($('st'+k),story(w,r))}
@@ -541,7 +542,7 @@ function tsd(svg,w,r,col){const Smax=Math.max(.5,...[R,O].map(v=>{const q=rates(
 function xbud(w){const y=w.y,dX=L.X0-Xi(y[0],D.C),ins=[],outs=[],tint=c=>`color-mix(in srgb,${c} 55%,var(--bg))`;
  // band order keeps neighbours apart in colour: lift, rod or stored, exchangers
  if(dX>1e-6)ins.push(['Drawn from the block',dX,'var(--heat)']);
- if(w.alien&&y[4]<0)ins.push(['Created by the rod (A1), −T<sub>∞</sub>∫Ṡ<sub>rod</sub>',-TI*y[4],tint('var(--ali)')]);
+ if(w.alien&&y[4]<0)ins.push(['Created by the rod (A1), −T<sub>∞</sub>∫Ṡ<sub>rod</sub>, the least work a heat pump would need for its job',-TI*y[4],tint('var(--ali)')]);
  if(y[1]>1e-6)outs.push(['Lifted the load',y[1],w.alien?'var(--ali)':'var(--law)']);
  if(!w.alien&&TI*y[4]>1e-6)outs.push(['Lost in the leak (C1), T<sub>∞</sub>∫Ṡ<sub>rod</sub>',TI*y[4],tint('var(--ali)')]);
  if(dX<-1e-6)outs.push(['Stored in the block',-dX,tint('var(--heat)')]);
@@ -568,10 +569,13 @@ function story(w,r){const hm=v=>hfmt(v/(D.m*GR)*1000),Ts=Tstar(D),G=Gs(D);
  const frac=w.y[1]/L.X0;let s=w.stall===0?`The engine never starts: at η<sub>i</sub> = ${f(D.eta,2)} it needs a block above T<sub>∞</sub>/(1 − η<sub>i</sub>) = ${f(TI/(1-D.eta),0)} K. `:w.stall!=null?`The engine stalled at t = ${f(w.stall,0)} s, at T<sub>h</sub> = ${f(TI/(1-D.eta),1)} K, where η<sub>i</sub> equals the Carnot efficiency of what is left. `:r.P>0?'The engine is running down with the block. ':'The engine has stopped: the block is at the dead state. ';
  s+=`The load has risen ${V(hm(w.y[1]))}, ${V(f(100*frac,1))} % of the block’s exergy Ξ<sub>0</sub> = ${f(L.X0,0)} kJ (D1). By (D2) and Gouy–Stodola, the rod, as a leak (C1), has destroyed ${V(f(100*TI*w.y[4]/L.X0,1))} % of Ξ<sub>0</sub>; the heat exchangers ${V(f(100*TI*(w.y[2]+w.y[3])/L.X0,1))} %.`;return s}
 function table(){const Ts=Tstar(D),rr=rates(R.y[0],D,true),hm=v=>hfmt(v/(D.m*GR)*1000);
+ // price of lawfulness at R's steady state: the least work of a reversible heat pump doing the rod's job
+ const rz=isFinite(Ts)&&Ts<D.Tmelt?rates(Ts,D,true):null,pz=rz?-TI*rz.Sr:null;
  const rows=[['Source of the work','the room, through the rod; energy is conserved','the block’s own internal energy','(B1), the first law, holds in both'],
  ['Long-term state',isFinite(Ts)&&Ts<D.Tmelt?`steady at T* = ${f(Ts,0)} K, running for ever`:'no steady state: runaway to the material limit','dead state T<sub>h</sub> = T<sub>∞</sub>, engine at rest','(D3), Kelvin–Planck (5&#8209;4, 5&#8209;13)'],
  ['Total work','unbounded',`at most Ξ<sub>0</sub> = ${f(L.X0,0)} kJ (${hm(L.X0)}); at most ${f(L.Wmp,0)} kJ (${hm(L.Wmp)}) when run at maximum power`,'(D2) with Ṡ<sub>gen</sub> ≥ 0 (6&#8209;15); max-power benchmark beyond the notes (D4)'],
  ['The rod','a Clausius violation: Ṡ<sub>gen,rod</sub> &lt; 0, it creates exergy','a leak: Ṡ<sub>gen,rod</sub> &gt; 0, lost work T<sub>∞</sub>∫Ṡ<sub>gen,rod</sub>','(A1) and (C1) in (B2); slides 5&#8209;3, 5&#8209;7; Gouy–Stodola (5&#8209;12)'],
+ ['Price of making it lawful',pz!=null?`a reversible heat pump doing the rod’s job needs at least −T<sub>∞</sub>Ṡ<sub>gen,rod</sub> = ${f(pz,2)} kW to keep Ẇ* = ${f(rz.P,2)} kW of lift; made lawful this way, the machine consumes ${f(pz-rz.P,2)} kW, the lost work in its heat exchangers`:'no steady state; at every moment the heat pump would need −T<sub>∞</sub>Ṡ<sub>gen,rod</sub>, more than the engine delivers','nothing to pay: the rod already obeys Fourier, and its leak costs the lost work T<sub>∞</sub>∫Ṡ<sub>gen,rod</sub>','(D2) and (D3) with a heat pump in place of the rod: Ẇ<sub>min</sub> = Q̇<sub>rod</sub>(1 − T<sub>∞</sub>/T<sub>h</sub>) = −T<sub>∞</sub>Ṡ<sub>gen,rod</sub>'],
  ['Best operating point','as high an η<sub>i</sub> as the material allows; no Carnot ceiling',`η<sub>i</sub> = 1 − √(T<sub>∞</sub>/T<sub>0</sub>) = ${f(1-Math.sqrt(TI/D.T0),3)} without a leak`,'design questions 1 and 2']];
  $('tbl').innerHTML=`<div class="scroll"><table class="tb"><thead><tr><th>Aspect</th><th>Universe R</th><th>Our universe</th><th>Decided by</th></tr></thead><tbody>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`}
 // ================= predictions and design questions =================
