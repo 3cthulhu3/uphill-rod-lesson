@@ -5,7 +5,6 @@
 **What a perpetual motion machine becomes under the second law.** An interactive lesson for a university course in engineering thermodynamics, written as a single web page that runs in any browser.
 
 **Live page:** https://3cthulhu3.github.io/uphill-rod-lesson/
-**Same lesson, revised layout, under review:** https://3cthulhu3.github.io/uphill-rod-lesson/design-2.html
 
 ## The idea
 
@@ -46,7 +45,7 @@ The page follows Predict–Observe–Explain (White and Gunstone 1992). The simu
 
 ## Verification
 
-`tests/reference.mjs` runs the physics block of `index.html` exactly as the page does and checks the reference numbers of the default design (C = 50 kJ/K, T₀ = 600 K, G_h = G_c = 0.05 kW/K, K = 0.015 kW/K, η_i = 0.30, load 500 kg). A GitHub Actions workflow runs it on every push; locally: `node tests/reference.mjs`. The page was also checked against an independent Python reference: the energy and exergy balances close to better than 10⁻⁹ kJ, and stall time and total work match their closed forms.
+`tests/reference.mjs` runs the physics block of each lesson page exactly as the page does and checks the reference numbers of the default design (C = 50 kJ/K, T₀ = 600 K, G_h = G_c = 0.05 kW/K, K = 0.015 kW/K, η_i = 0.30, load 500 kg). A GitHub Actions workflow runs it on every push; locally: `node tests/reference.mjs`. The page was also checked against an independent Python reference: the energy and exergy balances close to better than 10⁻⁹ kJ, and stall time and total work match their closed forms.
 
 | Quantity | Value |
 |---|---|
@@ -90,10 +89,10 @@ This is an independent teaching project by d3st. It is not an official publicati
 
 | Path | What it is |
 |---|---|
-| `index.html` | The whole lesson: markup, styles and simulation in one file |
-| `design-2.html` | The same lesson and the same physics with a revised layout, under review |
+| `index.html` | The lesson: markup, styles and simulation in one file |
+| `v1.html` | The same lesson and the same physics in its earlier layout, kept for reference |
 | `fonts/` | Literata variable font (latin, latin-ext, greek subsets) and its licence |
-| `tests/reference.mjs` | Checks the reference numbers against the page's own physics |
+| `tests/reference.mjs` | Checks the reference numbers against the physics of both pages |
 | `.github/workflows/reference.yml` | Runs that check on every push |
 | `LICENSE` | MIT licence for the lesson |
 
