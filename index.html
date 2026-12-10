@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>The Uphill Rod Lesson</title>
-<meta name="description" content="An interactive lesson for an engineering thermodynamics course: one heat engine, fed by a finite hot block, runs twice, once in a universe where a rod conducts heat from cold to hot and once in ours. Predict, run the twin machines, compare the lifted load with the first-law, second-law and finite-rate limits, and explain the outcome term by term with energy, entropy and exergy balances.">
+<meta name="description" content="An interactive lesson for an engineering thermodynamics course: one heat engine, fed by a finite hot block, runs twice, once in a universe where a rod conducts heat from cold to hot and once in ours. Predict, run the twin machines, compare the lifted load with the energy and exergy of the block and with the work at maximum power, and explain the outcome term by term with energy, entropy and exergy balances.">
 <meta name="author" content="d3st">
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="fonts/literata.css">
@@ -40,8 +40,8 @@ a{color:var(--law)}
 .seg button{border:1px solid var(--rule);background:var(--bg);border-radius:6px;padding:8px 12px;min-height:44px;cursor:pointer;font-size:14px}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .lead{font-size:15px;color:var(--mute);max-width:78ch}
-.tag{display:inline-block;font-size:12px;border:1px solid currentColor;border-radius:4px;padding:0 6px;white-space:nowrap;vertical-align:2px}
-.t-law{color:var(--ink)}.t-mod{color:var(--law)}.t-ali{color:var(--ali)}.t-der{color:var(--heat)}
+sub{font-size:.7em;vertical-align:-.22em}
+.eqn{font-variant-numeric:tabular-nums;white-space:nowrap;font-size:15px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -56,7 +56,9 @@ a{color:var(--law)}
 .path{display:flex;gap:6px;overflow-x:auto;margin-top:18px;padding-bottom:4px}
 .path a{flex:none;border:1px solid var(--rule);border-radius:999px;padding:7px 14px;font-size:14px;color:var(--ink);text-decoration:none;min-height:40px;display:inline-flex;align-items:center}
 .path a:hover{border-color:var(--ink)}
-.setup{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:30px;margin-top:26px;align-items:start}
+.setwrap{margin-top:28px}
+.setwrap>.lead{margin-top:8px}
+.setup{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:30px;margin-top:16px;align-items:start}
 .sk{position:relative;height:clamp(360px,34vw,440px);border:1px solid var(--rule);border-radius:6px;background:var(--panel)}
 .sk>svg{position:absolute;inset:0;width:100%;height:100%}
 .sk text{font:14px Literata,Georgia,serif;fill:var(--ink)}
@@ -66,9 +68,13 @@ a{color:var(--law)}
 .eqs .f{font-size:16.5px;overflow-wrap:anywhere}
 .eqs .f small{display:block;font-size:13.5px;color:var(--mute);margin-top:2px}
 .diff{margin-top:14px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border:1px solid var(--rule);border-radius:6px;overflow:hidden}
-.diff div{padding:10px 12px;font-size:15px}
-.diff div:first-child{border-right:1px solid var(--rule);border-top:4px solid var(--ali)}
-.diff div:last-child{border-top:4px solid var(--law)}
+.diff>div{padding:10px 12px;font-size:15px}
+.diff>div:first-child{border-right:1px solid var(--rule);border-top:4px solid var(--ali)}
+.diff>div:last-child{border-top:4px solid var(--law)}
+.diff .dh{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.diff small{display:block;font-size:13.5px;color:var(--mute);margin-top:4px}
+.eqs.e2{margin-top:14px}
+.key{font-size:13.5px;color:var(--mute);margin-top:10px}
 @media(max-width:900px){.setup{grid-template-columns:minmax(0,1fr)}.objs{grid-template-columns:minmax(0,1fr)}}
 </style>
 <section class="band top">
@@ -76,25 +82,40 @@ a{color:var(--law)}
 <h1>What a perpetual motion machine becomes under the second law</h1>
 <p class="meta">Engineering Thermodynamics, chapter 5</p>
 <div class="objs">
-<div><b>Locate the impossibility</b>Find, term by term, the entropy generation that makes a machine impossible, and name the form of the second law it breaks (5-6, 5-7).</div>
-<div><b>Read three limits</b>Bound the work a finite hot body can deliver by energy (first law), by exergy (second law), and by running at finite rate (5-14).</div>
-<div><b>Price every loss</b>Turn each irreversibility into lost work with the Gouy–Stodola theorem, T<sub>∞</sub>Ṡ<sub>gen</sub> (5-12, 6-22).</div>
+<div><b>Locate the impossibility</b>Find, term by term, the entropy generation in (B2) that makes a machine impossible, and name the statement of the second law it breaks (5&#8209;3, 5&#8209;4, 5&#8209;6, 5&#8209;7).</div>
+<div><b>Read two limits and a benchmark</b>Bound the work a finite hot body can deliver by its energy and by its exergy (6&#8209;15, 6&#8209;16), and compare it with the work at maximum power, a benchmark beyond the notes (D4).</div>
+<div><b>Price every loss</b>Turn each irreversibility into lost work with the Gouy–Stodola theorem, T<sub>∞</sub>Ṡ<sub>gen</sub> (5&#8209;12, 5&#8209;14, 6&#8209;22).</div>
 </div>
-<nav class="path" aria-label="Lesson path"><a href="#setup">Set up</a><a href="#predict">Predict</a><a href="#run">Run</a><a href="#explain">Explain</a><a href="#became">What it became</a><a href="#design">Design questions</a><a href="#notes">Model and sources</a></nav>
-<div class="setup" id="setup">
+<nav class="path" aria-label="Lesson path"><a href="#setup">1 Set-up</a><a href="#predict">2 Prediction</a><a href="#run">3 Simulation</a><a href="#explain">4 Balances</a><a href="#became">5 Outcome</a><a href="#design">6 Design questions</a><a href="#notes">7 Model and sources</a></nav>
+<div class="setwrap" id="setup">
+<h2>1 Set-up</h2>
+<p class="lead">Design challenge 1 on slide 5&#8209;6 asks for a perpetuum mobile of the second kind (PM2, slide 5&#8209;4) built from an alien material that conducts heat from cold to hot. This lesson builds it twice: in universe R the rod is made of that material (A1), in ours it obeys Fourier (C1). On its own the rod breaks the Clausius statement (5&#8209;3); driving an engine, it becomes a PM2 and breaks the Kelvin–Planck statement (5&#8209;4). Both are the same inequality, Ṡ<sub>gen</sub> ≥ 0 in (B2) (5&#8209;11, 5&#8209;13), and (D3) shows how.</p>
+<div class="setup">
 <div><div class="sk"><svg id="sk" role="img" aria-label="System sketch: hot block, engine, rod, room and load, with the system boundary"></svg></div>
-<p class="lead" style="margin-top:8px">The dashed line is the system boundary used in every balance on this page: hot block, engine and rod inside; the room at T<sub>∞</sub> and the load outside.</p></div>
+<p class="lead" style="margin-top:8px">Hot block: heat capacity C, temperature T<sub>h</sub>(t), starting at T<sub>0</sub>. The dashed line is the system boundary of every balance on this page: hot block, engine and rod inside; the room at T<sub>∞</sub> and the load outside. It runs just inside the room, so all heat crosses it at T<sub>∞</sub> (5&#8209;9, 6&#8209;15).</p></div>
 <div>
-<h2 style="margin-bottom:10px">One machine, one boundary, one difference</h2>
-<div class="eqs" id="eqs"></div>
-<div class="diff"><div><b>Universe R</b><br>Q̇<sub>rod</sub> = +K(T<sub>h</sub> − T<sub>∞</sub>): the rod carries heat from the room into the hotter block. <span class="tag t-ali">the alien postulate</span></div><div><b>Our universe</b><br>Q̇<sub>rod</sub> = −K(T<sub>h</sub> − T<sub>∞</sub>): the same rod leaks heat from the block into the room. <span class="tag t-law">Fourier, λ &gt; 0</span></div></div>
+<h3 style="margin-bottom:10px">Balances on the dashed boundary</h3>
+<div class="eqs">
+<div><span class="f">Energy: C dT<sub>h</sub>/dt = Q̇<sub>rod</sub> − Q̇<sub>−</sub> − Ẇ<small>formula collection (2); engine and rod run steadily, so only the block stores energy</small></span><span class="eqn">(B1)</span></div>
+<div><span class="f">Entropy: (C/T<sub>h</sub>) dT<sub>h</sub>/dt = (Q̇<sub>rod</sub> − Q̇<sub>−</sub>)/T<sub>∞</sub> + Ṡ<sub>gen</sub><small>formula collection (4), all heat crossing at T<sub>∞</sub> (5&#8209;9); Ṡ<sub>gen</sub> = Ṡ<sub>hot</sub> + Ṡ<sub>cold</sub> + Ṡ<sub>rod</sub> &gt;, =, &lt; 0: irreversible, reversible, impossible (5&#8209;7)</small></span><span class="eqn">(B2)</span></div>
+<div><span class="f">Engine, steady: Ẇ = Q̇<sub>+</sub> − Q̇<sub>−</sub>, &nbsp;Q̇<sub>+</sub>/T<sub>+</sub> = Q̇<sub>−</sub>/T<sub>−</sub><small>internally reversible; heat crosses finite ΔT, Q̇<sub>+</sub> = G<sub>h</sub>(T<sub>h</sub> − T<sub>+</sub>) and Q̇<sub>−</sub> = G<sub>c</sub>(T<sub>−</sub> − T<sub>∞</sub>) (5&#8209;14)</small></span><span class="eqn">(M1)</span></div>
+</div>
+<div class="diff"><div><div class="dh"><b>Universe R</b><span class="eqn">(A1)</span></div>Q̇<sub>rod</sub> = +K(T<sub>h</sub> − T<sub>∞</sub>): the rod carries heat from the room into the hotter block.<small>the alien material of slide 5&#8209;6; on its own a Clausius violation (5&#8209;3)</small></div><div><div class="dh"><b>Our universe</b><span class="eqn">(C1)</span></div>Q̇<sub>rod</sub> = −K(T<sub>h</sub> − T<sub>∞</sub>): the same rod leaks heat from the block into the room.<small>Fourier, λ &gt; 0; Ṡ<sub>gen,rod</sub> as in a wall (5&#8209;12)</small></div></div>
+<div class="eqs e2">
+<div><span class="f">Exergy of the block: Ξ(T<sub>h</sub>) = C[(T<sub>h</sub> − T<sub>∞</sub>) − T<sub>∞</sub>ln(T<sub>h</sub>/T<sub>∞</sub>)], &nbsp;Ξ<sub>0</sub> = Ξ(T<sub>0</sub>)<small>exergy of an incompressible body (6&#8209;16)</small></span><span class="eqn">(D1)</span></div>
+<div><span class="f">Exergy balance: dΞ/dt = −Ẇ − T<sub>∞</sub>Ṡ<sub>gen</sub><small>(B1) − T<sub>∞</sub>(B2); formula collection (5) with all heat at T<sub>∞</sub>, where it carries no exergy; T<sub>∞</sub>Ṡ<sub>gen</sub> is the lost work of Gouy–Stodola (5&#8209;12, 6&#8209;15)</small></span><span class="eqn">(D2)</span></div>
+<div><span class="f">Steady state: Ẇ = −T<sub>∞</sub>Ṡ<sub>gen</sub><small>(B1) and (B2) with dT<sub>h</sub>/dt = 0: work from heat exchanged at T<sub>∞</sub> alone needs Ṡ<sub>gen</sub> &lt; 0, which Kelvin–Planck forbids (5&#8209;4, 5&#8209;13)</small></span><span class="eqn">(D3)</span></div>
+<div><span class="f">Our universe: W ≤ Ξ<sub>0</sub> &lt; C(T<sub>0</sub> − T<sub>∞</sub>); benchmark C(√T<sub>0</sub> − √T<sub>∞</sub>)²<small>Ξ<sub>0</sub> from (D2) with Ṡ<sub>gen</sub> ≥ 0 (6&#8209;15). C(T<sub>0</sub> − T<sub>∞</sub>), the energy the block gives up, bounds W through (B1) only while the room is no net heat source, which is Kelvin–Planck again, not the first law. The benchmark is (M1) run at maximum power, beyond the notes (Chambadal; Novikov; Curzon and Ahlborn): it is not a bound, and a slower engine exceeds it.</small></span><span class="eqn">(D4)</span></div>
+</div>
+<p class="key"><b>B</b> balance law, <b>C</b> constitutive law, <b>M</b> model, <b>D</b> derived, <b>A</b> alien postulate</p>
+</div>
 </div>
 </div>
 </div>
 </section>
 
 <style>
-.pred{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;margin-top:14px}
+.pred{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;margin-top:14px}
 .q{border:1px solid var(--rule);border-radius:6px;padding:14px;background:var(--bg)}
 .q h3{font-size:16.5px;margin-bottom:8px}
 .q label{display:flex;gap:10px;align-items:flex-start;padding:7px 4px;border-radius:4px;cursor:pointer;font-size:15px}
@@ -107,18 +128,23 @@ a{color:var(--law)}
 </style>
 <section class="band" id="predict" style="background:var(--panel)">
 <div class="wrap">
-<h2>Predict before you run</h2>
-<p class="lead">Commit to an answer for the current design. The check compares it with the simulation once it has run to t ≥ 4000 s.</p>
+<h2>2 Prediction</h2>
+<p class="lead">Commit to an answer for the current design. The lines are those of (D4). The simulation in section 3 waits at t = 0 until you press Play; the check compares your answers with it once it has run to t ≥ 4000 s.</p>
 <div class="pred">
 <div class="q" id="q1"><h3>In our universe, how high will the load finally rise?</h3>
-<label><input type="radio" name="q1" value="0">Below the max-power limit C(√T₀ − √T∞)²</label>
-<label><input type="radio" name="q1" value="1">Between the max-power and the second-law limit Ξ₀</label>
-<label><input type="radio" name="q1" value="2">Between the second-law and the first-law limit C(T₀ − T∞)</label>
+<label><input type="radio" name="q1" value="0"><span>Below the max-power benchmark C(√T<sub>0</sub> − √T<sub>∞</sub>)²</span></label>
+<label><input type="radio" name="q1" value="1"><span>Between the benchmark and the exergy limit Ξ<sub>0</sub></span></label>
+<label><input type="radio" name="q1" value="2"><span>Between Ξ<sub>0</sub> and the energy the block gives up, C(T<sub>0</sub> − T<sub>∞</sub>)</span></label>
 <label><input type="radio" name="q1" value="3">It keeps rising</label><p class="fb" id="fb1"></p></div>
 <div class="q" id="q2"><h3>In universe R, what will the hot block do?</h3>
 <label><input type="radio" name="q2" value="0">Cool down to room temperature</label>
 <label><input type="radio" name="q2" value="1">Settle at a steady temperature and stay there</label>
 <label><input type="radio" name="q2" value="2">Heat up until it reaches the material limit</label><p class="fb" id="fb2"></p></div>
+<div class="q" id="q3"><h3>In our universe, where will most of the block’s exergy Ξ<sub>0</sub> end up?</h3>
+<label><input type="radio" name="q3" value="0">In the lifted load</label>
+<label><input type="radio" name="q3" value="1">Destroyed in the heat exchangers</label>
+<label><input type="radio" name="q3" value="2">Destroyed in the leaking rod</label>
+<label><input type="radio" name="q3" value="3">Still in the block when the engine stalls</label><p class="fb" id="fb3"></p></div>
 </div>
 <div style="margin-top:12px"><button class="btn" id="check">Check my predictions</button> <span class="mute" id="checkmsg" style="font-size:14px"></span></div>
 </div>
@@ -156,28 +182,32 @@ svg text{font:12.5px Literata,Georgia,serif;fill:var(--mute)}
 svg text.k{fill:var(--ink)}
 svg text.h{paint-order:stroke;stroke:var(--bg);stroke-width:4px}
 .cap{font-size:13.5px;color:var(--mute);margin-top:6px}
+.lgk{display:flex;flex-wrap:wrap;gap:4px 18px}
+.lgk i{display:inline-block;width:18px;height:3px;margin-right:7px;vertical-align:middle}
 @media(max-width:900px){.stands,.charts{grid-template-columns:minmax(0,1fr)}.design,.advg{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:420px){.ro{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 <section class="band" id="run">
 <div class="wrap">
-<h2>Run: the two machines part ways</h2>
+<h2>3 Simulation</h2>
 <div class="ctrl">
 <button class="btn pri" id="play">Pause</button>
 <button class="btn" id="restart">Restart both</button>
 <div class="seg" role="group" aria-label="Simulation speed"><button data-s="50">50×</button><button data-s="200">200×</button><button data-s="800">800×</button></div>
 <span class="clock num" id="clock"></span>
+<span class="mute" id="hint" style="font-size:14px">Waiting at t = 0: commit your predictions in section 2, then press Play.</span>
 </div>
 <div class="design" id="design"></div>
 <div class="stands">
 <div class="stand"><h3>Universe R</h3><div class="stage"><canvas id="cR" aria-label="Universe R test stand"></canvas></div><div class="ro" id="roR"></div></div>
 <div class="stand o"><h3>Our universe</h3><div class="stage"><canvas id="cO" aria-label="Our universe test stand"></canvas></div><div class="ro" id="roO"></div></div>
 </div>
-<p class="cap">Both shafts use the same scale, with the second-law and max-power limits drawn across them. Pistons move at three times the real cycle frequency in wall-clock time, so their relative speeds are true; the cycle counters and all numbers are exact.</p>
+<p class="cap">Both shafts use the same scale, with the exergy limit Ξ<sub>0</sub> and the max-power benchmark of (D4) drawn across them. Pistons move at three times the real cycle frequency in wall-clock time, so their relative speeds are true; the cycle counters and all numbers are exact.</p>
 <div class="charts">
-<div><h3>Load lifted, against the three limits</h3><p class="sub" id="liftsub"></p><div class="dg"><svg id="ch1" role="img" aria-label="Load lifted versus time with limit lines"></svg></div></div>
+<div><h3>Load lifted, against two limits and a benchmark</h3><p class="sub" id="liftsub"></p><div class="dg"><svg id="ch1" role="img" aria-label="Load lifted versus time with limit lines"></svg></div></div>
 <div><h3>Hot block temperature</h3><p class="sub" id="tsub"></p><div class="dg"><svg id="ch2" role="img" aria-label="Hot block temperature versus time"></svg></div></div>
 </div>
+<p class="cap lgk"><span><i style="background:var(--ali)"></i>Universe R</span><span><i style="background:var(--law)"></i>Our universe</span></p>
 </div>
 </section>
 
@@ -198,8 +228,12 @@ svg text.h{paint-order:stroke;stroke:var(--bg);stroke-width:4px}
 .c-irr{color:var(--heat)}.c-rev{color:var(--law)}.c-imp{color:var(--ali)}
 .ts{height:250px;margin-top:12px}
 .xl{font-size:13.5px;color:var(--mute);margin:12px 0 4px}
-.xbar{display:flex;height:28px;border-radius:4px;overflow:hidden;border:1px solid var(--rule)}
-.xbar span{display:flex;align-items:center;padding:0 5px;font-size:12px;color:#fff;white-space:nowrap;overflow:hidden}
+.xh{margin-top:16px}
+.sank{position:relative;height:170px;margin-top:2px}
+.sank>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.lgs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px}
+.lgs .xl{margin-top:8px}
+@media(max-width:560px){.lgs{grid-template-columns:minmax(0,1fr)}}
 .lg{font-size:13.5px;display:grid;gap:2px;margin-top:5px}
 .lg div{display:flex;gap:8px;align-items:center}
 .lg i{width:11px;height:11px;border-radius:2px;flex:none}
@@ -209,8 +243,14 @@ svg text.h{paint-order:stroke;stroke:var(--bg);stroke-width:4px}
 </style>
 <section class="band" id="explain" style="background:var(--panel)">
 <div class="wrap">
-<h2>Explain: the balances, term by term</h2>
-<p class="lead">Live values for the boundary of the set-up sketch. The entropy bars share one scale across both universes; a bar to the left of zero is a term that slide 5-7 classes as impossible.</p>
+<h2>4 Balances</h2>
+<p class="lead">Live values of (B1), (B2) and (D2) on the dashed boundary of the set-up sketch. The entropy bars share one scale across both universes; a bar to the left of zero is a term that slide 5&#8209;7 classes as impossible.</p>
+<div class="q" id="qx" style="max-width:760px;margin-top:14px"><h3>Before you read the balances: which law or statement does the rod break on its own, and which does the whole machine in universe R break?</h3>
+<label><input type="radio" name="qx" value="0">Rod: the first law. Machine: Kelvin–Planck.</label>
+<label><input type="radio" name="qx" value="1">Rod: Clausius. Machine: Kelvin–Planck.</label>
+<label><input type="radio" name="qx" value="2">Rod: Kelvin–Planck. Machine: Clausius.</label>
+<label><input type="radio" name="qx" value="3">Rod: nothing on its own. Machine: the first law.</label>
+<p class="fb" id="fbx"></p><div style="margin-top:8px"><button class="btn" id="checkx">Check</button></div></div>
 <div class="ex">
 <div class="col"><h3>Universe R</h3><div id="exR"></div></div>
 <div class="col o"><h3>Our universe</h3><div id="exO"></div></div>
@@ -228,7 +268,7 @@ table.tb{width:100%;border-collapse:collapse;font-size:15px}
 </style>
 <section class="band" id="became">
 <div class="wrap">
-<h2 style="margin-bottom:12px">What the machine became, and which law decided</h2>
+<h2 style="margin-bottom:12px">5 Outcome</h2>
 <div id="tbl"></div>
 </div>
 </section>
@@ -247,15 +287,15 @@ table.tb{width:100%;border-collapse:collapse;font-size:15px}
 </style>
 <section class="band" id="design" style="background:var(--panel)">
 <div class="wrap">
-<h2>Design questions</h2>
-<p class="lead">Each question checks the current design in the Run section live. Change the design there, then come back.</p>
+<h2>6 Design questions</h2>
+<p class="lead">Each question checks the current design in section 3 live. Change the design there, then come back.</p>
 <div class="dq">
 <div class="card"><h3>1 · Our universe, rod removed: which fixed operating point lifts the load highest?</h3><p class="mute" style="font-size:14.5px">Set K = 0 and the mode to fixed η<sub>i</sub>. Find the η<sub>i</sub> that lifts the load highest.</p><p class="st" id="dq1"></p>
-<details><summary>Show the analysis</summary><p>With K = 0 the engine draws heat until the block reaches T<sub>∞</sub>/(1 − η<sub>i</sub>), where η<sub>i</sub> equals the Carnot efficiency of what is left. Total work: W(η<sub>i</sub>) = η<sub>i</sub>·C[T₀ − T<sub>∞</sub>/(1 − η<sub>i</sub>)]. Setting dW/dη<sub>i</sub> = 0 gives η<sub>i</sub> = 1 − √(T<sub>∞</sub>/T₀) and W = C(√T₀ − √T<sub>∞</sub>)², independent of the heat exchangers. It is the Curzon–Ahlborn expression, here from a trade-off between efficiency per joule and joules usable before stall, not from maximising power. Tracking maximum power gives the same total: C∫(1 − √(T<sub>∞</sub>/T))dT over [T<sub>∞</sub>, T₀] = C(√T₀ − √T<sub>∞</sub>)². Only an engine kept at the Carnot efficiency at every instant reaches Ξ₀, at zero power.</p></details></div>
+<details><summary>Show the analysis</summary><p>With K = 0 the engine draws heat until the block reaches T<sub>∞</sub>/(1 − η<sub>i</sub>), where η<sub>i</sub> equals the Carnot efficiency of what is left. Total work from (B1) and (M1): W(η<sub>i</sub>) = η<sub>i</sub>·C[T<sub>0</sub> − T<sub>∞</sub>/(1 − η<sub>i</sub>)]. Setting dW/dη<sub>i</sub> = 0 gives η<sub>i</sub> = 1 − √(T<sub>∞</sub>/T<sub>0</sub>) and W = C(√T<sub>0</sub> − √T<sub>∞</sub>)², independent of the heat exchangers. It is the Chambadal–Novikov–Curzon–Ahlborn expression, here from a trade-off between efficiency per joule and joules usable before stall, not from maximising power; Leff (1987) found the same expression as the efficiency at maximum work of reversible Otto and Brayton cycles. Tracking maximum power gives the same total: C∫(1 − √(T<sub>∞</sub>/T))dT over [T<sub>∞</sub>, T<sub>0</sub>] = C(√T<sub>0</sub> − √T<sub>∞</sub>)². Only an engine kept at the Carnot efficiency at every instant reaches Ξ<sub>0</sub> of (D1), at zero power: the benchmark of (D4) is not a bound.</p></details></div>
 <div class="card"><h3>2 · Universe R: run steadily at 3 kW or more without passing the material limit.</h3><p class="mute" style="font-size:14.5px">Any operating point, rod and exchangers.</p><p class="st" id="dq2"></p>
-<details><summary>Show the analysis</summary><p>For a fixed operating point and K &lt; G, the block settles where the rod’s uphill heat equals what the engine draws: T* = [G T<sub>∞</sub>/(1 − η<sub>i</sub>) − K T<sub>∞</sub>]/(G − K), with steady power Ẇ* = η<sub>i</sub>²GKT<sub>∞</sub>/[(1 − η<sub>i</sub>)(G − K)]. Nothing caps η<sub>i</sub> at a Carnot value: a higher η<sub>i</sub> raises T* and the power, until the material gives out. All of it is paid by the rod: at steady state Ṡ<sub>gen</sub> = −Ẇ*/T<sub>∞</sub>.</p></details></div>
+<details><summary>Show the analysis</summary><p>For a fixed operating point and K &lt; G, the block settles where the rod’s uphill heat (A1) equals what the engine draws (M1): T* = [G T<sub>∞</sub>/(1 − η<sub>i</sub>) − K T<sub>∞</sub>]/(G − K), with steady power Ẇ* = η<sub>i</sub>²GKT<sub>∞</sub>/[(1 − η<sub>i</sub>)(G − K)]. Nothing caps η<sub>i</sub> at a Carnot value: a higher η<sub>i</sub> raises T* and the power, until the material gives out. All of it is paid by the rod: by (D3), Ṡ<sub>gen</sub> = −Ẇ*/T<sub>∞</sub>.</p></details></div>
 <div class="card"><h3>3 · The trade-off: what does the rod give one universe and take from the other?</h3><p class="mute" style="font-size:14.5px">Curve: K from 0 to G for the current design. Dot: your K.</p><div class="dg tradeoff"><svg id="ch3" role="img" aria-label="Trade-off between steady power in universe R and lift in our universe as K varies"></svg></div>
-<details><summary>Show the analysis</summary><p>The rod enters both universes through the same term, with opposite sign. In R it is the only source of exergy, −T<sub>∞</sub>Ṡ<sub>gen,rod</sub> &gt; 0, so R’s power grows with K/G. In ours it destroys exergy at T<sub>∞</sub>Ṡ<sub>gen,rod</sub> &gt; 0, so the lift falls with K/G. Every point on the curve is the same machine; the curve is the second law, read as a design constraint.</p></details></div>
+<details><summary>Show the analysis</summary><p>The rod enters (B2) of both universes through the same term, with opposite sign: (A1) in R, (C1) in ours. In R it is the only source of exergy in (D2), −T<sub>∞</sub>Ṡ<sub>gen,rod</sub> &gt; 0, so R’s power grows with K/G. In ours it destroys exergy at T<sub>∞</sub>Ṡ<sub>gen,rod</sub> &gt; 0, so the lift falls with K/G. Every point on the curve is the same machine; the curve is the second law, read as a design constraint.</p></details></div>
 </div>
 </div>
 </section>
@@ -271,14 +311,17 @@ table.tb{width:100%;border-collapse:collapse;font-size:15px}
 <section class="band" id="notes">
 <div class="wrap">
 <div style="max-width:78ch">
-<h2 style="margin-bottom:8px">Model, data and sources</h2>
-<p class="small">Engine: endoreversible Carnot engine (Novikov; Curzon and Ahlborn). Heat enters at T₊ through conductance G<sub>h</sub>, leaves at T₋ through G<sub>c</sub>; inside, Q̇₊/T₊ = Q̇₋/T₋. Operating point η<sub>i</sub> = 1 − T₋/T₊, set by the cycle speed; Ẇ = η<sub>i</sub>G[T<sub>h</sub> − T<sub>∞</sub>/(1 − η<sub>i</sub>)], G = G<sub>h</sub>G<sub>c</sub>/(G<sub>h</sub> + G<sub>c</sub>). The engine stalls when η<sub>i</sub> reaches the Carnot efficiency of the block. Block: lumped, C·dT<sub>h</sub>/dt = −Q̇₊ + Q̇<sub>rod</sub>. Room: ideal reservoir, T<sub>∞</sub> = 300 K. RK4, 1 s step. Cycle counter: 0.174 kg of air (nR = 50 J/K) with isothermal volume ratio 2, so one cycle carries ΔS = nR ln 2. The material limit (default 1500 K) is a chosen engineering bound, not physics.</p>
+<h2 style="margin-bottom:8px">7 Model and sources</h2>
+<p class="small">Engine (M1): endoreversible Carnot engine (Chambadal; Novikov; Curzon and Ahlborn). Heat enters at T<sub>+</sub> through conductance G<sub>h</sub>, leaves at T<sub>−</sub> through G<sub>c</sub>; inside, Q̇<sub>+</sub>/T<sub>+</sub> = Q̇<sub>−</sub>/T<sub>−</sub>. Operating point η<sub>i</sub> = 1 − T<sub>−</sub>/T<sub>+</sub>, set by the cycle speed; Ẇ = η<sub>i</sub>G[T<sub>h</sub> − T<sub>∞</sub>/(1 − η<sub>i</sub>)], G = G<sub>h</sub>G<sub>c</sub>/(G<sub>h</sub> + G<sub>c</sub>). The engine stalls when η<sub>i</sub> reaches the Carnot efficiency of the block. Block: lumped, C·dT<sub>h</sub>/dt = −Q̇<sub>+</sub> + Q̇<sub>rod</sub>, which with (M1) is (B1). Room: ideal reservoir, T<sub>∞</sub> = 300 K. The max-power line of (D4) comes from finite-time thermodynamics, which the notes do not cover; a true bound for finite operation depends on the time allowed (Andresen, Salamon and Berry 1984). RK4, 1 s step. Cycle counter: 0.174 kg of air (nR = 50 J/K) with isothermal volume ratio 2, so one cycle carries ΔS = nR ln 2. The material limit (default 1500 K) is a chosen engineering bound, not physics.</p>
 <p class="small">Checked against an independent Python reference: energy and exergy balances close to better than 10⁻⁹ kJ; stall time and total work match their closed forms.</p>
 <div style="margin:10px 0"><button class="btn" id="copy">Copy run data as CSV</button> <span class="mute" id="copymsg" style="font-size:13.5px"></span></div>
 <ol class="src">
-<li>W. Polifke et al., Engineering Thermodynamics, lecture notes, TUM, WS 2024/25: slides 5-6, 5-7, 5-12, 5-14, 6-22.</li>
+<li>W. Polifke et al., Engineering Thermodynamics, lecture notes, TUM, WS 2024/25: formula collection (2), (4), (5); slides 5&#8209;3, 5&#8209;4, 5&#8209;6, 5&#8209;7, 5&#8209;9, 5&#8209;11, 5&#8209;12, 5&#8209;13, 5&#8209;14, 6&#8209;15, 6&#8209;16, 6&#8209;22.</li>
+<li>P. Chambadal, Les centrales nucléaires, Armand Colin, Paris, 1957.</li>
 <li>I. I. Novikov, J. Nucl. Energy II 7 (1958) 125.</li>
 <li>F. L. Curzon, B. Ahlborn, Am. J. Phys. 43 (1975) 22.</li>
+<li>H. S. Leff, Am. J. Phys. 55 (1987) 602.</li>
+<li>B. Andresen, P. Salamon, R. S. Berry, Physics Today 37(9) (1984) 62.</li>
 </ol>
 </div>
 </div>
@@ -323,35 +366,37 @@ function cols(){C={ink:probe('var(--ink)'),mute:probe('var(--mute)'),rule:probe(
 const STOPS=[[300,[96,101,112]],[450,[150,80,20]],[650,[214,96,24]],[900,[236,150,40]],[1200,[246,206,90]],[1500,[255,246,210]]];
 function glow(T){if(T<=STOPS[0][0])return`rgb(${STOPS[0][1]})`;for(let i=1;i<STOPS.length;i++)if(T<=STOPS[i][0]){const[a,ca]=STOPS[i-1],[b,cb]=STOPS[i],s=(T-a)/(b-a);return`rgb(${ca.map((v,j)=>Math.round(v+(cb[j]-v)*s))})`}return`rgb(${STOPS[STOPS.length-1][1]})`}
 function cycV(ph,Tp,Tm){const k=2.5,VC=40*Math.pow(Tp/Tm,k);if(ph<.45)return 20*Math.pow(2,ph/.45);if(ph<.5){const T=Tp+(Tm-Tp)*(ph-.45)/.05;return 40*Math.pow(Tp/T,k)}if(ph<.95)return VC*Math.pow(.5,(ph-.5)/.45);const T=Tm+(Tp-Tm)*(ph-.95)/.05;return VC/2*Math.pow(Tm/T,k)}
+// ================= labels with subscripts =================
+// 'Q̇_+ at T_+', 'Q̇_{rod}': _x or _{..} is a subscript, drawn at .7 size and lowered as CSS sub is
+const runs=s=>[...s.matchAll(/_\{([^}]*)\}|_(.)|([^_]+)/gu)].map(m=>m[3]!=null?[m[3],0]:[m[1]??m[2],1]);
+function sv(s,fs){let o='',d=0;const dd=+(.154*fs).toFixed(2);for(const[t,b]of runs(s)){const y=b?dd:0;o+=`<tspan dy="${+(y-d).toFixed(2)}"${b?' font-size="70%"':''}>${t}</tspan>`;d=y}return o}
+function ctext(x,s,px,py,fs){const al=x.textAlign,f0=x.font,f1=`${fs*.7}px Literata, Georgia, serif`,r=runs(s),ws=r.map(([t,b])=>{x.font=b?f1:f0;return x.measureText(t).width}),w=ws.reduce((a,v)=>a+v,0);
+ let p=al==='center'?px-w/2:al==='right'?px-w:px;x.textAlign='left';r.forEach(([t,b],i)=>{x.font=b?f1:f0;x.fillText(t,p,py+(b?.24*fs:0));p+=ws[i]});x.font=f0;x.textAlign=al}
 // ================= set-up sketch =================
-function sketch(){const svg=$('sk'),W=svg.clientWidth,H=svg.clientHeight;if(!W)return;const m=14,bx=W*.08,bw=W*.62,by=H*.07,bh=H*.13,ry=H*.84,rh=H*.11,cx=W*.45,cw=Math.max(64,W*.12),cy0=H*.34,cy1=H*.62,rx=W*.15,sx=W*.86;
+function sketch(){const svg=$('sk'),W=svg.clientWidth,H=svg.clientHeight;if(!W)return;const m=14,bx=W*.08,bw=W*.62,by=H*.07,bh=H*.13,ry=H*.84,rh=H*.11,cx=W*.45,cw=Math.max(64,W*.12),cy0=H*.34,cy1=H*.62,rx=W*.15,sx=W*.86,t=s=>sv(s,14);
  const ar=(x1,y1,x2,y2,c,w)=>{const a=Math.atan2(y2-y1,x2-x1),h=10;return`<line x1="${x1}" y1="${y1}" x2="${x2-h*Math.cos(a)}" y2="${y2-h*Math.sin(a)}" stroke="${c}" stroke-width="${w}"/><path d="M${x2},${y2} L${x2-h*Math.cos(a)+6*Math.sin(a)},${y2-h*Math.sin(a)-6*Math.cos(a)} L${x2-h*Math.cos(a)-6*Math.sin(a)},${y2-h*Math.sin(a)+6*Math.cos(a)}Z" fill="${c}"/>`};
- let s=`<rect x="${bx}" y="${by}" width="${bw}" height="${bh}" rx="3" fill="color-mix(in srgb,var(--heat) 30%,var(--bg))" stroke="var(--ink)" stroke-width="1.5"/><text x="${bx+10}" y="${by+bh/2+5}">Hot block · C, T<tspan baseline-shift="sub" font-size="10">h</tspan>(t), starts at T₀</text>`;
- s+=`<rect x="${m}" y="${ry}" width="${W*.72}" height="${rh}" rx="3" fill="color-mix(in srgb,var(--mute) 18%,var(--bg))"/><text x="${m+10}" y="${ry+rh/2+5}">Room · reservoir at T∞ = 300 K</text>`;
- s+=`<rect x="${cx-cw/2}" y="${cy0}" width="${cw}" height="${cy1-cy0}" rx="3" fill="var(--bg)" stroke="var(--ink)" stroke-width="2"/><text x="${cx}" y="${(cy0+cy1)/2-6}" text-anchor="middle" style="font-weight:600">engine</text><text x="${cx}" y="${(cy0+cy1)/2+14}" text-anchor="middle" class="m">η<tspan baseline-shift="sub" font-size="10">i</tspan></text>`;
- s+=ar(cx,by+bh+2,cx,cy0-2,'var(--heat)',4)+`<text x="${cx+12}" y="${(by+bh+cy0)/2+5}">Q̇₊ at T₊</text>`;
- s+=ar(cx,cy1+2,cx,ry-2,'var(--heat)',3)+`<text x="${cx+12}" y="${(cy1+ry)/2+5}">Q̇₋ at T₋</text>`;
- s+=`<rect x="${rx-6}" y="${by+bh}" width="12" height="${ry-by-bh}" fill="var(--bg)" stroke="var(--ali)" stroke-width="2"/><text x="${rx+14}" y="${(by+bh+ry)/2-8}" style="fill:var(--ali)">rod, K</text><text x="${rx+14}" y="${(by+bh+ry)/2+12}" class="m">Q̇<tspan baseline-shift="sub" font-size="10">rod</tspan></text>`;
+ let s=`<rect x="${bx}" y="${by}" width="${bw}" height="${bh}" rx="3" fill="color-mix(in srgb,var(--heat) 30%,var(--bg))" stroke="var(--ink)" stroke-width="1.5"/><text x="${bx+10}" y="${by+bh/2+5}">${t('Hot block · T_h(t)')}</text>`;
+ s+=`<rect x="${m}" y="${ry}" width="${W*.72}" height="${rh}" rx="3" fill="color-mix(in srgb,var(--mute) 18%,var(--bg))"/><text x="${m+10}" y="${ry+rh/2+5}">${t(W<480?'Room · T_∞ = 300 K':'Room · reservoir at T_∞ = 300 K')}</text>`;
+ s+=`<rect x="${cx-cw/2}" y="${cy0}" width="${cw}" height="${cy1-cy0}" rx="3" fill="var(--bg)" stroke="var(--ink)" stroke-width="2"/><text x="${cx}" y="${(cy0+cy1)/2-6}" text-anchor="middle" style="font-weight:600">engine</text><text x="${cx}" y="${(cy0+cy1)/2+14}" text-anchor="middle" class="m">${t('η_i')}</text>`;
+ s+=ar(cx,by+bh+2,cx,cy0-2,'var(--heat)',4)+`<text x="${cx+12}" y="${(by+bh+cy0)/2+5}">${t('Q̇_+ at T_+')}</text>`;
+ s+=ar(cx,cy1+2,cx,ry-2,'var(--heat)',3)+`<text x="${cx+12}" y="${(cy1+ry)/2+5}">${t('Q̇_− at T_−')}</text>`;
+ s+=`<rect x="${rx-6}" y="${by+bh}" width="12" height="${ry-by-bh}" fill="var(--bg)" stroke="var(--ali)" stroke-width="2"/><text x="${rx+14}" y="${(by+bh+ry)/2-8}" style="fill:var(--ali)">rod, K</text><text x="${rx+14}" y="${(by+bh+ry)/2+12}" class="m">${t('Q̇_{rod}')}</text>`;
  const fx=W*.62,fy=(cy0+cy1)/2;s+=ar(cx+cw/2+2,fy,fx-2,fy,'var(--law)',4)+`<text x="${(cx+cw/2+fx)/2}" y="${fy-10}" text-anchor="middle" style="fill:var(--law)">Ẇ</text>`;
  s+=`<circle cx="${fx+16}" cy="${fy}" r="16" fill="none" stroke="var(--ink)" stroke-width="2"/><line x1="${fx+16}" y1="${fy-16}" x2="${sx}" y2="${by}" stroke="var(--mute)"/><circle cx="${sx}" cy="${by}" r="6" fill="none" stroke="var(--ink)"/><line x1="${sx}" y1="${by}" x2="${sx}" y2="${H*.55}" stroke="var(--mute)"/><rect x="${sx-18}" y="${H*.55}" width="36" height="30" fill="var(--ink)"/><text x="${sx}" y="${H*.55+48}" text-anchor="middle" class="m">load m</text>`;
- const bx0=m/2+2,by0=by-8,bx1=W*.74,by1=ry-8;s+=`<rect x="${bx0}" y="${by0}" width="${bx1-bx0}" height="${by1-by0}" rx="8" fill="none" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="6 5"/><text x="${bx1-6}" y="${by1-8}" text-anchor="end" class="m">system boundary</text>`;
+ const bx0=m/2+2,by0=by-8,bx1=W*.74,by1=ry-8;s+=`<rect x="${bx0}" y="${by0}" width="${bx1-bx0}" height="${by1-by0}" rx="8" fill="none" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="6 5"/>${W<480?`<text x="${bx1+5}" y="${by1-20}" class="m">system</text><text x="${bx1+5}" y="${by1-4}" class="m">boundary</text>`:`<text x="${bx1-6}" y="${by1-8}" text-anchor="end" class="m">system boundary</text>`}`;
  svg.innerHTML=s}
-function eqs(){const st=(t,c)=>`<span class="tag ${c}">${t}</span>`;
- $('eqs').innerHTML=[
- [`Energy, block: C dT<sub>h</sub>/dt = −Q̇₊ + Q̇<sub>rod</sub><small>formula sheet (2), closed and at rest</small>`,st('balance law','t-law')],
- [`Engine, steady: Ẇ = Q̇₊ − Q̇₋, &nbsp;Q̇₊/T₊ = Q̇₋/T₋<small>internally reversible; heat crosses finite ΔT at T₊ &lt; T<sub>h</sub>, T₋ &gt; T<sub>∞</sub> (slide 5-14)</small>`,st('model','t-mod')],
- [`Entropy, whole lab: Ṡ<sub>gen</sub> = Ṡ<sub>hot</sub> + Ṡ<sub>cold</sub> + Ṡ<sub>rod</sub> &nbsp;&gt;, =, &lt; 0<small>formula sheet (4); irreversible, reversible, impossible (slide 5-7)</small>`,st('balance law','t-law')],
- [`Limits on the work from the block: C(T₀ − T<sub>∞</sub>) ≥ Ξ₀ ≥ C(√T₀ − √T<sub>∞</sub>)²<small>first law · second law, Ξ₀ = C[(T₀ − T<sub>∞</sub>) − T<sub>∞</sub>ln(T₀/T<sub>∞</sub>)] · finite rate at maximum power</small>`,st('derived','t-der')]
- ].map(r=>`<div><span class="f">${r[0]}</span>${r[1]}</div>`).join('')}
 // ================= stage =================
+// labels on the glowing block: the text colour with the better contrast, on a thin halo of the opposite tone
+const lumOf=c=>{const v=c.match(/[\d.]+/g).slice(0,3).map(n=>{n/=255;return n<=.03928?n/12.92:((n+.055)/1.055)**2.4});return .2126*v[0]+.7152*v[1]+.0722*v[2]};
+function halo(x,t,px,py,fill,dark){x.save();x.lineJoin='round';x.lineWidth=3;x.strokeStyle=dark?'rgba(255,255,255,.6)':'rgba(0,0,0,.5)';x.strokeText(t,px,py);x.fillStyle=fill;x.fillText(t,px,py);x.restore()}
 function stage(cv,w){const W=cv.clientWidth,H=cv.clientHeight;if(!W)return;const dpr=devicePixelRatio||1;if(cv.width!==Math.round(W*dpr)){cv.width=W*dpr;cv.height=H*dpr}
  const x=cv.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,W,H);const r=rates(w.y[0],D,w.alien),acc=w.alien?C.ali:C.law;
  const fs=Math.max(11,Math.min(14,W/42));x.font=`${fs}px Literata, Georgia, serif`;x.textBaseline='middle';
  const bx0=W*.05,bx1=W*.6,by0=H*.06,by1=H*.2,ry0=H*.86,ry1=H*.97;
  x.fillStyle=C.rule;x.fillRect(bx0,ry0,W*.66,ry1-ry0);x.fillStyle=C.ink;x.textAlign='left';x.fillText('Room · 300 K',bx0+8,(ry0+ry1)/2);
  x.fillStyle=glow(w.y[0]);x.fillRect(bx0,by0,bx1-bx0,by1-by0);x.strokeStyle=C.ink;x.lineWidth=1.5;x.strokeRect(bx0,by0,bx1-bx0,by1-by0);
- x.fillStyle=w.y[0]>850?'#1b1b1b':'#fff';x.fillText(`Hot block · ${f(w.y[0],1)} K`,bx0+8,(by0+by1)/2);
- if(w.melt!=null){x.fillStyle=C.ali;x.textAlign='right';x.fillText('material limit',bx1-8,(by0+by1)/2)}
+ const gL=lumOf(glow(w.y[0])),dk=(gL+.05)/.0609>1.05/(gL+.05);halo(x,`Hot block · ${f(w.y[0],1)} K`,bx0+8,(by0+by1)/2,dk?'#1b1b1b':'#fff',dk);
+ if(w.melt!=null){x.textAlign='right';halo(x,'material limit',bx1-8,(by0+by1)/2,C.ali,lumOf(C.ali)<.2)}
  const rx=W*.12,rw=Math.max(8,W*.017);x.fillStyle=C.panel;x.strokeStyle=C.ali;x.lineWidth=2;x.fillRect(rx-rw/2,by1,rw,ry0-by1);x.strokeRect(rx-rw/2,by1,rw,ry0-by1);
  if(Math.abs(r.Qr)>1e-6){x.fillStyle=w.alien?C.ali:C.heat;const Lh=ry0-by1,sp=16;for(let k=0;k<Lh/sp;k++){let p=(k*sp+w.rph)%Lh;if(p<0)p+=Lh;x.beginPath();x.arc(rx,ry0-p,2.6,0,7);x.fill()}}
  x.save();x.translate(rx-rw/2-7,(by1+ry0)/2);x.rotate(-Math.PI/2);x.textAlign='center';x.fillStyle=w.alien?C.ali:C.mute;x.fillText(`rod ${f(Math.abs(r.Qr),2)} kW ${r.Qr>0?'up':r.Qr<0?'down':''}`,0,0);x.restore();
@@ -360,7 +405,7 @@ function stage(cv,w){const W=cv.clientWidth,H=cv.clientHeight;if(!W)return;const
  x.fillStyle=glow(on?(w.ph<.5?r.Tp:r.Tm):TI);x.globalAlpha=on?.5:.2;x.fillRect(cx-cw/2,cy0,cw,pY-cy0);x.globalAlpha=1;
  x.strokeStyle=C.ink;x.lineWidth=2;x.strokeRect(cx-cw/2,cy0,cw,cy1-cy0);x.fillStyle=C.ink;x.fillRect(cx-cw/2+2,pY,cw-4,7);
  const aw=v=>Math.max(1.5,Math.min(16,v*2.2));const arr=(x1,y1,x2,y2,wd,col)=>{const a=Math.atan2(y2-y1,x2-x1),hl=wd+7;x.strokeStyle=col;x.lineWidth=wd;x.beginPath();x.moveTo(x1,y1);x.lineTo(x2-hl*Math.cos(a),y2-hl*Math.sin(a));x.stroke();x.fillStyle=col;x.beginPath();x.moveTo(x2,y2);x.lineTo(x2-hl*Math.cos(a)+(wd/2+4)*Math.sin(a),y2-hl*Math.sin(a)-(wd/2+4)*Math.cos(a));x.lineTo(x2-hl*Math.cos(a)-(wd/2+4)*Math.sin(a),y2-hl*Math.sin(a)+(wd/2+4)*Math.cos(a));x.fill()};
- x.textAlign='left';if(on){arr(cx,by1+2,cx,cy0-2,aw(r.Qp),C.heat);x.fillStyle=C.mute;x.fillText(`Q̇₊ ${f(r.Qp,2)} kW`,cx+cw/2+6,(by1+cy0)/2);arr(cx,cy1+2,cx,ry0-2,aw(r.Qm),C.heat);x.fillText(`Q̇₋ ${f(r.Qm,2)} kW`,cx+cw/2+6,(cy1+ry0)/2)}
+ x.textAlign='left';if(on){arr(cx,by1+2,cx,cy0-2,aw(r.Qp),C.heat);x.fillStyle=C.mute;ctext(x,`Q̇_+ ${f(r.Qp,2)} kW`,cx+cw/2+6,(by1+cy0)/2,fs);arr(cx,cy1+2,cx,ry0-2,aw(r.Qm),C.heat);ctext(x,`Q̇_− ${f(r.Qm,2)} kW`,cx+cw/2+6,(cy1+ry0)/2,fs)}
  else{x.fillStyle=C.mute;x.textAlign='center';x.fillText(w.melt!=null?'stopped':'engine stalled',cx,(by1+cy0)/2)}
  const fx=W*.58,fy=H*.51,fr2=Math.min(H*.1,W*.06),th=w.ph*2*Math.PI;x.strokeStyle=C.ink;x.lineWidth=2;x.beginPath();x.arc(fx,fy,fr2,0,7);x.stroke();for(let k=0;k<4;k++){const a=th+k*Math.PI/2;x.beginPath();x.moveTo(fx,fy);x.lineTo(fx+fr2*Math.cos(a),fy+fr2*Math.sin(a));x.stroke()}
  x.strokeStyle=C.mute;x.lineWidth=3;x.beginPath();x.moveTo(cx+cw/2-4,pY+3);x.lineTo(fx+fr2*.6*Math.cos(th),fy+fr2*.6*Math.sin(th));x.stroke();
@@ -371,7 +416,7 @@ function stage(cv,w){const W=cv.clientWidth,H=cv.clientHeight;if(!W)return;const
  x.strokeStyle=C.rule;x.lineWidth=1;x.beginPath();x.moveTo(sx,top);x.lineTo(sx,bot);x.stroke();
  const lines=[['2nd law',L.X0,[6,4]],['max power',L.Wmp,[2,3]]];x.textAlign='left';
  for(const[nm,Wl,dash]of lines){const yy=Y(Wl/(D.m*GR)*1000);x.setLineDash(dash);x.strokeStyle=C.ink;x.beginPath();x.moveTo(sx-22,yy);x.lineTo(W-4,yy);x.stroke();x.setLineDash([]);x.fillStyle=C.ink;x.textAlign='right';x.fillText(nm,W-4,yy-fs*.75);x.textAlign='left'}
- x.fillStyle=C.mute;x.textAlign='right';x.fillText('1st-law limit '+hfmt(L.E1/(D.m*GR)*1000)+' ↑',W-4,H*.985-fs*.4);x.textAlign='left';
+ x.fillStyle=C.mute;x.textAlign='right';x.fillText('block energy '+hfmt(L.E1/(D.m*GR)*1000)+' ↑',W-4,H*.985-fs*.4);x.textAlign='left';
  const hm=w.y[1]/(D.m*GR)*1000,wy=Y(hm),wh=Math.max(16,H*.065),ww=Math.max(22,W*.045);x.strokeStyle=C.mute;x.beginPath();x.moveTo(sx,top-3);x.lineTo(sx,wy-wh);x.stroke();
  x.fillStyle=acc;x.fillRect(sx-ww/2,wy-wh,ww,wh);x.fillStyle='#fff';x.textAlign='center';x.fillText(`${D.m}`,sx,wy-wh/2);
  x.fillStyle=acc;x.textAlign='right';x.fillText(hfmt(hm)+(hm>hmax?' ↑':''),sx-ww/2-6,wy-wh/2);
@@ -384,69 +429,108 @@ function frame(svg,o){const W=svg.clientWidth,H=svg.clientHeight;if(!W)return nu
  let s='';for(let v=o.y[0];v<=o.y[1]+sy*1e-6;v+=sy)s+=`<line x1="${ml}" x2="${W-mr}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--rule)"/><text x="${ml-6}" y="${Y(v)+4}" text-anchor="end">${o.fy?o.fy(v):v.toFixed(dg(sy))}</text>`;
  for(let v=o.x[0];v<=o.x[1]+sx*1e-6;v+=sx)s+=`<text x="${X(v)}" y="${H-mb+16}" text-anchor="middle">${v.toFixed(dg(sx))}</text>`;
  s+=`<line x1="${ml}" x2="${W-mr}" y1="${H-mb}" y2="${H-mb}" stroke="var(--ink)"/><text x="${(ml+W-mr)/2}" y="${H-4}" text-anchor="middle">${o.xl}</text>`;return{W,H,X,Y,s,ml,mr,mt,mb,o}}
+// ================= text that holds still =================
+// Prose is rebuilt only when its wording changes. Numbers marked with V() and styles marked with ST()
+// are updated in place, so a paragraph can be read and selected while the simulation runs.
+const V=v=>'\u0001'+v+'\u0002',ST=v=>'\u0003'+v+'\u0004',held={};
+function paint(el,html){const sig=html.replace(/\u0001[^\u0002]*\u0002/g,'\u0001').replace(/\u0003[^\u0004]*\u0004/g,'\u0003');
+ if(held[el.id]!==sig){held[el.id]=sig;el.innerHTML=html.replace(/\u0001([^\u0002]*)\u0002/g,'<span class="dn">$1</span>').replace(/\u0003([^\u0004]*)\u0004/g,'$1');return}
+ const vs=[...html.matchAll(/\u0001([^\u0002]*)\u0002/g)].map(m=>m[1]),ss=[...html.matchAll(/\u0003([^\u0004]*)\u0004/g)].map(m=>m[1]);
+ el.querySelectorAll('.dn').forEach((e,i)=>{if(e.textContent!==vs[i])e.textContent=vs[i]});
+ el.querySelectorAll('[data-st]').forEach((e,i)=>{if(e.getAttribute('style')!==ss[i])e.setAttribute('style',ss[i])})}
+// direct labels at the end of each line, kept apart and inside the plot
+function endLabels(fr,pts){const a=pts.map(([x,y,l])=>[x,y-9,l]).sort((p,q)=>p[1]-q[1]);
+ for(let i=1;i<a.length;i++)if(a[i][1]-a[i-1][1]<15)a[i-1][1]=a[i][1]-15;
+ if(a.length&&a[0][1]<fr.mt+10){const d=fr.mt+10-a[0][1];a.forEach(p=>p[1]+=d)}
+ return a.filter(p=>p[0]-fr.ml>70).map(([x,y,l])=>`<text x="${x-4}" y="${y}" text-anchor="end" class="k h">${l}</text>`).join('')}
 function liftChart(){const svg=$('ch1'),hm=v=>v/(D.m*GR)*1000,top=Math.max(hm(L.X0)*1.25,hm(Math.max(R.y[1],O.y[1]))*1.05),tx=Math.max(1000,simT);
  const fr=frame(svg,{x:[0,tx],y:[0,top],xl:'time t [s]',fy:v=>v>=1000?(v/1000)+' km':String(+v.toFixed(1))});if(!fr)return;let s=fr.s;
- const ln=(Wl,lab,dash)=>{const h=hm(Wl);if(h>fr.o.y[1])return'';const y=fr.Y(h);return`<line x1="${fr.ml}" x2="${fr.W-fr.mr}" y1="${y}" y2="${y}" stroke="var(--ink)" stroke-dasharray="${dash}"/><text x="${fr.ml+6}" y="${y-6}" class="k h">${lab}</text>`};
- s+=ln(L.E1,'first law: C(T₀ − T∞)','10 4 2 4')+ln(L.X0,'second law: Ξ₀','6 4')+ln(L.Wmp,'max power: C(√T₀ − √T∞)²','2 3');
+ const ln=(Wl,lab,dash)=>{const h=hm(Wl);if(h>fr.o.y[1])return'';const y=fr.Y(h);return`<line x1="${fr.ml}" x2="${fr.W-fr.mr}" y1="${y}" y2="${y}" stroke="var(--ink)" stroke-dasharray="${dash}"/><text x="${fr.ml+6}" y="${y-6}" class="k h">${sv(lab,12.5)}</text>`};
+ s+=ln(L.E1,'block energy: C(T_0 − T_∞)','10 4 2 4')+ln(L.X0,'exergy: Ξ_0','6 4')+ln(L.Wmp,'max power: C(√T_0 − √T_∞)²','2 3');
  for(const[w,c]of[[R,'var(--ali)'],[O,'var(--law)']]){s+=`<path d="${w.hist.map((p,i)=>(i?'L':'M')+fr.X(p[0]).toFixed(1)+' '+fr.Y(Math.min(hm(p[2]),fr.o.y[1])).toFixed(1)).join('')}" fill="none" stroke="${c}" stroke-width="2.6"/>`}
  for(const k of['Wmp','X0']){const t=R.cross[k];if(t!=null){const h=hm(L[k]);s+=`<circle cx="${fr.X(t)}" cy="${fr.Y(h)}" r="5" fill="var(--ali)"/><text x="${fr.X(t)+8}" y="${fr.Y(h)+16}" class="h" style="fill:var(--ali)">${f(t,0)} s</text>`}}
+ if(simT>0)s+=endLabels(fr,[[R,'Universe R'],[O,'our universe']].map(([w,l])=>{const p=w.hist[w.hist.length-1];return[fr.X(p[0]),fr.Y(Math.min(hm(p[2]),fr.o.y[1])),l]}));
  svg.innerHTML=s;
- const c=R.cross;$('liftsub').innerHTML=`Universe R crossed the max-power limit at ${c.Wmp!=null?f(c.Wmp,0)+' s':'—'} and the second-law limit at ${c.X0!=null?f(c.X0,0)+' s':'—'}${c.E1!=null?`, and even the first-law limit at ${f(c.E1,0)} s`:''}. Our universe: ${hfmt(hm(O.y[1]))}${fc!=null?`, heading for ${hfmt(hm(fc))}`:''}.`}
-function tempChart(){const svg=$('ch2'),Ts=Tstar(D),all=R.hist.concat(O.hist).map(p=>p[1]);let lo=Math.min(TI,...all),hi=Math.max(...all,isFinite(Ts)&&Ts<D.Tmelt*1.1?Ts:0)+20;
+ const c=R.cross;paint($('liftsub'),simT===0?'Both loads start at 0 m; the run begins when you press Play.':`Universe R passed the max-power benchmark at ${c.Wmp!=null?V(f(c.Wmp,0)+' s'):'—'} and the exergy Ξ<sub>0</sub> at ${c.X0!=null?V(f(c.X0,0)+' s'):'—'}${c.E1!=null?`; at ${V(f(c.E1,0))} s it passed the energy the block can give up, so the rest is net heat from the room: energy is conserved, Kelvin–Planck is broken`:''}. Our universe: ${V(hfmt(hm(O.y[1])))}${fc!=null?`, heading for ${V(hfmt(hm(fc)))}`:''}.`)}
+function tempChart(){const svg=$('ch2'),Ts=Tstar(D),all=R.hist.concat(O.hist).map(p=>p[1]),show=simT>0;let lo=Math.min(TI,...all),hi=Math.max(...all,show&&isFinite(Ts)&&Ts<D.Tmelt*1.1?Ts:0)+20;
  const fr=frame(svg,{x:[0,Math.max(1000,simT)],y:[lo,hi],xl:'time t [s]'});if(!fr)return;let s=fr.s;
- const yT=fr.Y(TI);s+=`<line x1="${fr.ml}" x2="${fr.W-fr.mr}" y1="${yT}" y2="${yT}" stroke="var(--ink)" stroke-dasharray="4 4"/><text x="${fr.W-fr.mr-4}" y="${yT-6}" text-anchor="end" class="h">T∞</text>`;
- if(isFinite(Ts)&&Ts<=fr.o.y[1]){const y=fr.Y(Ts);s+=`<line x1="${fr.ml}" x2="${fr.W-fr.mr}" y1="${y}" y2="${y}" stroke="var(--ali)" stroke-dasharray="2 3"/><text x="${fr.W-fr.mr-4}" y="${y-6}" text-anchor="end" class="h" style="fill:var(--ali)">T* predicted</text>`}
+ const yT=fr.Y(TI);s+=`<line x1="${fr.ml}" x2="${fr.W-fr.mr}" y1="${yT}" y2="${yT}" stroke="var(--ink)" stroke-dasharray="4 4"/><text x="${fr.ml+6}" y="${yT-6}" class="h">${sv('T_∞',12.5)}</text>`;
+ if(show&&isFinite(Ts)&&Ts<=fr.o.y[1]){const y=fr.Y(Ts);s+=`<line x1="${fr.ml}" x2="${fr.W-fr.mr}" y1="${y}" y2="${y}" stroke="var(--ali)" stroke-dasharray="2 3"/><text x="${fr.ml+6}" y="${y-6}" class="h" style="fill:var(--ali)">T* predicted</text>`}
  for(const[w,c]of[[R,'var(--ali)'],[O,'var(--law)']])s+=`<path d="${w.hist.map((p,i)=>(i?'L':'M')+fr.X(p[0]).toFixed(1)+' '+fr.Y(p[1]).toFixed(1)).join('')}" fill="none" stroke="${c}" stroke-width="2.6"/>`;
- svg.innerHTML=s;$('tsub').innerHTML=isFinite(Ts)?`R settles at T* = ${f(Ts,1)} K${Ts>D.Tmelt?' (beyond the material limit)':''}; ours falls to T∞.`:'No steady state in R for this design (K ≥ G).'}
+ if(show)s+=endLabels(fr,[[R,'Universe R'],[O,'our universe']].map(([w,l])=>{const p=w.hist[w.hist.length-1];return[fr.X(p[0]),fr.Y(p[1]),l]}));
+ svg.innerHTML=s;paint($('tsub'),!show?`Both blocks start at T<sub>0</sub> = ${D.T0} K.`:isFinite(Ts)?`R settles at T* = ${f(Ts,1)} K${Ts>D.Tmelt?' (beyond the material limit)':''}; ours falls to T<sub>∞</sub>.`:'No steady state in R for this design (K ≥ G).')}
 // ================= readouts and explanation =================
 function ro(el,w){const r=rates(w.y[0],D,w.alien),Sg=(r.Sh+r.Sc+r.Sr)*1000;
  el.innerHTML=`<div><b class="num">${f(w.y[0],1)} K</b><span>hot block</span></div><div><b class="num">${f(r.P,2)} kW</b><span>shaft power</span></div><div><b class="num">${hfmt(w.y[1]/(D.m*GR)*1000)}</b><span>load lifted</span></div><div class="${Sg<-1e-9?'neg':''}"><b class="num">${f(Sg,2)}</b><span>Ṡ<sub>gen</sub> [W/K]</span></div>`}
 const cls=s=>Math.abs(s)<1e-12?['rev','reversible']:s>0?['irr','irreversible']:['imp','impossible'];
 function explain(){const rr=rates(R.y[0],D,true),rO=rates(O.y[0],D,false);
  const sc=Math.max(1e-6,...[rr,rO].flatMap(r=>[r.Sh,r.Sc,r.Sr,r.Sh+r.Sc+r.Sr].map(Math.abs)));
- for(const[w,r,el]of[[R,rr,'exR'],[O,rO,'exO']]){const dU=-r.Qp+r.Qr,tot=r.Sh+r.Sc+r.Sr,col=w.alien?'var(--ali)':'var(--law)';
-  const bar=(lab,v,t)=>{const p=Math.abs(v)/sc*50,neg=v<0;return`<div class="row ${t?'tot':''}"><span>${lab}</span><span class="track"><span class="b" style="${neg?`right:50%`:`left:50%`};width:${p}%;background:${neg?'var(--ali)':'var(--heat)'}"></span><span class="zero"></span></span><span class="v num">${f(v*1000,2)}</span></div>`};
-  let h=`<div class="bal"><b>Energy.</b> C dT<sub>h</sub>/dt = −Q̇₊ + Q̇<sub>rod</sub> = ${r.Qp>5e-13?'−'+f(r.Qp,2):'0.00'} ${r.Qr>=0?'+':'−'} ${f(Math.abs(r.Qr),2)} = <span class="num">${f(dU,2)} kW</span>${Math.abs(dU)<.01?' (steady)':''}.</div>`;
-  h+=`<div class="dv"><p class="xl" style="margin-top:4px">Entropy generation now [W/K] · left of zero: impossible (5-7)</p>${bar('Hot exchanger',r.Sh)}${bar('Engine core',0)}${bar('Cold exchanger',r.Sc)}${bar(w.alien?'Rod, uphill':'Rod, leak',r.Sr)}${bar('Whole lab',tot,true)}</div>`;
-  if(w.alien&&r.P>0)h+=`<p class="mute" style="font-size:14px;margin-top:4px">Steady-state check: −Ẇ/T<sub>∞</sub> = ${f(-r.P/TI*1000,2)} W/K${Math.abs(dU)<.01?' = Ṡ<sub>gen</sub> ✓':' (reached once the block settles)'}</p>`;
-  h+=`<div class="dg ts"><svg id="ts${w.alien?'R':'O'}" role="img" aria-label="Temperature against entropy flow"></svg></div><p class="cap">Temperature against entropy flow: the cycle rectangle spans T₋ to T₊ and Ṡ = Q̇₊/T₊, so its area is the power. Shaded: the temperature drops across the heat exchangers (slide 5-14).</p>`;
-  h+=xbud(w)+`<p class="story">${story(w,r)}</p>`;$(el).innerHTML=h;tsd($('ts'+(w.alien?'R':'O')),w,r,col)}}
+ for(const[w,r,el]of[[R,rr,'exR'],[O,rO,'exO']]){const dU=-r.Qp+r.Qr,tot=r.Sh+r.Sc+r.Sr,col=w.alien?'var(--ali)':'var(--law)',k=w.alien?'R':'O';
+  const bar=(lab,v,t)=>{const p=Math.abs(v)/sc*50,neg=v<0;return`<div class="row ${t?'tot':''}"><span>${lab}</span><span class="track"><span class="b" data-st style="${ST(`${neg?'right':'left'}:50%;width:${p.toFixed(2)}%;background:${neg?'var(--ali)':'var(--heat)'}`)}"></span><span class="zero"></span></span><span class="v num">${V(f(v*1000,2))}</span></div>`};
+  const sn=v=>(v<-5e-13?'−':'')+f(Math.abs(v),2),sa=(r.Qr-r.Qm)/TI*1000,sg=tot*1000,st=Math.abs(dU)<.01;
+  let h=`<div class="bal"><b>Energy (B1).</b> C dT<sub>h</sub>/dt = Q̇<sub>rod</sub> − Q̇<sub>−</sub> − Ẇ = ${V(sn(r.Qr))} − ${V(f(r.Qm,2))} − ${V(f(r.P,2))} = <span class="num">${V(sn(dU))} kW</span>${st?' (steady)':''}.</div>`;
+  h+=`<div class="bal"><b>Entropy (B2).</b> (C/T<sub>h</sub>) dT<sub>h</sub>/dt = (Q̇<sub>rod</sub> − Q̇<sub>−</sub>)/T<sub>∞</sub> + Ṡ<sub>gen</sub> = ${V(sn(sa))} ${V(sg<-5e-13?'−':'+')} ${V(f(Math.abs(sg),2))} = <span class="num">${V(sn(sa+sg))} W/K</span>.</div>`;
+  h+=`<div class="dv"><p class="xl" style="margin-top:4px">Ṡ<sub>gen</sub> of (B2), term by term [W/K] · left of zero: impossible (5&#8209;7)</p>${bar('Hot exchanger',r.Sh)}${bar('Engine core',0)}${bar('Cold exchanger',r.Sc)}${bar(w.alien?'Rod, uphill':'Rod, leak',r.Sr)}${bar('Whole lab',tot,true)}</div>`;
+  if(w.alien&&r.P>0)h+=`<p class="mute" style="font-size:14px;margin-top:4px">Steady-state check of (D3): −Ẇ/T<sub>∞</sub> = ${V(f(-r.P/TI*1000,2))} W/K${st?' = Ṡ<sub>gen</sub> ✓':' (reached once the block settles)'}</p>`;
+  h+=`<div class="dg ts"><svg id="ts${k}" role="img" aria-label="Temperature against entropy flow"></svg></div><p class="cap">Temperature against entropy flow for (M1): the cycle rectangle spans T<sub>−</sub> to T<sub>+</sub> and Ṡ = Q̇<sub>+</sub>/T<sub>+</sub>, so its area is the power. Shaded: the temperature drops across the heat exchangers (slide 5&#8209;14).</p>`;
+  const xb=xbud(w);h+=xb.html+`<p class="story">${story(w,r)}</p>`;paint($(el),h);tsd($('ts'+k),w,r,col);sankey($('xs'+k),xb)}}
 function tsd(svg,w,r,col){const Smax=Math.max(.5,...[R,O].map(v=>{const q=rates(v.y[0],D,v.alien);return q.Qp>0?q.Qp/q.Tp*1000:0}))*1.15,Tm=Math.max(R.y[0],O.y[0],D.T0)+40;
  const fr=frame(svg,{x:[0,Smax],y:[250,Tm],xl:'entropy flow Ṡ [W/K]'});if(!fr)return;let s=fr.s;const Sd=r.Qp>0?r.Qp/r.Tp*1000:0,x0=fr.X(0),x1=fr.X(Sd),yH=fr.Y(w.y[0]),y0=fr.Y(TI);
  if(r.Qp>0){const yp=fr.Y(r.Tp),ym=fr.Y(r.Tm),hh=v=>Math.max(0,v);s+=`<rect x="${x0}" y="${yH}" width="${x1-x0}" height="${hh(yp-yH)}" fill="var(--heat)" fill-opacity=".3"/><rect x="${x0}" y="${ym}" width="${x1-x0}" height="${hh(y0-ym)}" fill="var(--heat)" fill-opacity=".3"/><rect x="${x0}" y="${yp}" width="${x1-x0}" height="${hh(ym-yp)}" fill="${col}" fill-opacity=".22" stroke="${col}" stroke-width="2"/>`;
-  const nar=x1-x0<90;s+=`<text x="${nar?x1+6:(x0+x1)/2}" y="${(yp+ym)/2+4}" text-anchor="${nar?'start':'middle'}" class="k h">Ẇ = ${f(r.P,2)} kW</text><text x="${x1+6}" y="${yp+4}" class="h">T₊</text><text x="${x1+6}" y="${ym+4}" class="h">T₋</text>`}
- s+=`<line x1="${fr.ml}" x2="${fr.W-fr.mr}" y1="${yH}" y2="${yH}" stroke="var(--heat)" stroke-width="2"/><text x="${fr.W-fr.mr-2}" y="${yH-6}" text-anchor="end" class="h">T<tspan baseline-shift="sub" font-size="9">h</tspan> block</text><line x1="${fr.ml}" x2="${fr.W-fr.mr}" y1="${y0}" y2="${y0}" stroke="var(--ink)" stroke-dasharray="4 4"/><text x="${fr.W-fr.mr-2}" y="${y0+15}" text-anchor="end" class="h">T∞</text>`;
+  const nar=x1-x0<90;s+=`<text x="${nar?x1+6:(x0+x1)/2}" y="${(yp+ym)/2+4}" text-anchor="${nar?'start':'middle'}" class="k h">Ẇ = ${f(r.P,2)} kW</text><text x="${x1+6}" y="${yp+4}" class="h">${sv('T_+',12.5)}</text><text x="${x1+6}" y="${ym+4}" class="h">${sv('T_−',12.5)}</text>`}
+ s+=`<line x1="${fr.ml}" x2="${fr.W-fr.mr}" y1="${yH}" y2="${yH}" stroke="var(--heat)" stroke-width="2"/><text x="${fr.W-fr.mr-2}" y="${yH-6}" text-anchor="end" class="h">${sv('T_h block',12.5)}</text><line x1="${fr.ml}" x2="${fr.W-fr.mr}" y1="${y0}" y2="${y0}" stroke="var(--ink)" stroke-dasharray="4 4"/><text x="${fr.W-fr.mr-2}" y="${y0+15}" text-anchor="end" class="h">${sv('T_∞',12.5)}</text>`;
  svg.innerHTML=s}
-function xbud(w){const y=w.y,X0=L.X0,dX=X0-Xi(y[0],D.C),ins=[],outs=[];
- if(dX>1e-6)ins.push(['Drawn from the block',dX,'var(--heat)']);else if(dX<-1e-6)outs.push(['Stored in the block',-dX,'color-mix(in srgb,var(--heat) 55%,var(--bg))']);
- if(w.alien&&y[4]<0)ins.push(['Created by the rod, −T<sub>∞</sub>∫Ṡ<sub>rod</sub>',-TI*y[4],'var(--ali)']);
+function xbud(w){const y=w.y,dX=L.X0-Xi(y[0],D.C),ins=[],outs=[],k=w.alien?'R':'O',tint=c=>`color-mix(in srgb,${c} 55%,var(--bg))`;
+ // band order keeps neighbours apart in colour: lift, rod or stored, exchangers
+ if(dX>1e-6)ins.push(['Drawn from the block',dX,'var(--heat)']);
+ if(w.alien&&y[4]<0)ins.push(['Created by the rod (A1), −T<sub>∞</sub>∫Ṡ<sub>rod</sub>',-TI*y[4],tint('var(--ali)')]);
  if(y[1]>1e-6)outs.push(['Lifted the load',y[1],w.alien?'var(--ali)':'var(--law)']);
+ if(!w.alien&&TI*y[4]>1e-6)outs.push(['Lost in the leak (C1), T<sub>∞</sub>∫Ṡ<sub>rod</sub>',TI*y[4],tint('var(--ali)')]);
+ if(dX<-1e-6)outs.push(['Stored in the block',-dX,tint('var(--heat)')]);
  if(TI*(y[2]+y[3])>1e-6)outs.push(['Lost in the exchangers, T<sub>∞</sub>∫(Ṡ<sub>hot</sub>+Ṡ<sub>cold</sub>)',TI*(y[2]+y[3]),'var(--mute)']);
- if(!w.alien&&TI*y[4]>1e-6)outs.push(['Lost in the leak, T<sub>∞</sub>∫Ṡ<sub>rod</sub>',TI*y[4],'color-mix(in srgb,var(--mute) 50%,var(--bg))']);
- const tot=Math.max(1e-9,ins.reduce((a,i)=>a+i[1],0),outs.reduce((a,i)=>a+i[1],0));
- const bar=a=>`<div class="xbar">${a.map(i=>`<span style="width:${100*i[1]/tot}%;background:${i[2]}">${100*i[1]/tot>15?f(i[1],0):''}</span>`).join('')}</div><div class="lg">${a.map(i=>`<div><i style="background:${i[2]}"></i><span>${i[0]}: <span class="num">${f(i[1],0)} kJ</span></span></div>`).join('')}</div>`;
- return`<p class="xl">Exergy since the start, balance (5) with Gouy–Stodola · supplied</p>${bar(ins)}<p class="xl">used</p>${bar(outs)}`}
+ const lg=(t,a)=>`<div><p class="xl">${t}</p><div class="lg">${a.length?a.map(i=>`<div><i style="background:${i[2]}"></i><span>${i[0]}: <span class="num">${V(f(i[1],0))} kJ</span></span></div>`).join(''):'<div><span>nothing yet</span></div>'}</div></div>`;
+ return{ins,outs,html:`<p class="xl xh">Exergy since the start: (D2) integrated, losses priced with Gouy–Stodola</p><div class="sank"><svg id="xs${k}" role="img" aria-label="Exergy since the start: supplied on the left, used on the right"></svg></div><div class="lgs">${lg('Supplied',ins)}${lg('Used',outs)}</div>`}}
+// Sankey diagram of the exergy budget, as on slide 6-22: band width is kJ, the trunk is the lab
+function sankey(svg,{ins,outs}){const W=svg.clientWidth,H=svg.clientHeight;if(!W)return;
+ const si=ins.reduce((a,i)=>a+i[1],0),so=outs.reduce((a,i)=>a+i[1],0),T=Math.max(si,so),g=6,mt=24,mb=4,n=Math.max(ins.length,outs.length,1);
+ const s=T>1e-9?(H-mt-mb-g*(n-1))/T:0,xa=W*.3,xb=W*.7,ym=mt+(H-mt-mb)/2,th=s*T,t0=ym-th/2;
+ let o=`<text x="0" y="13" class="h">supplied</text><text x="${W}" y="13" text-anchor="end" class="h">used</text>`;
+ if(!s){svg.innerHTML=o+`<text x="${W/2}" y="${ym+4}" text-anchor="middle" class="h">nothing yet</text>`;return}
+ o+=`<rect x="${xa}" y="${t0}" width="${xb-xa}" height="${th}" fill="color-mix(in srgb,var(--ink) 12%,transparent)"/><text x="${W/2}" y="${Math.max(13,t0-6)}" text-anchor="middle" class="h">lab</text>`;
+ const side=(a,left)=>{const hs=a.reduce((p,i)=>p+i[1]*s,0)+g*(a.length-1);let y=ym-hs/2,t=t0,r='';
+  for(const[name,v,c]of a){const h=v*s,x0=left?0:W,x1=left?xa:xb,xm=(x0+x1)/2;
+   r+=`<path d="M${x0},${y.toFixed(1)}C${xm},${y.toFixed(1)} ${xm},${t.toFixed(1)} ${x1},${t.toFixed(1)}L${x1},${(t+h).toFixed(1)}C${xm},${(t+h).toFixed(1)} ${xm},${(y+h).toFixed(1)} ${x0},${(y+h).toFixed(1)}Z" fill="${c}" stroke="var(--panel)" stroke-width="1"><title>${name.replace(/<[^>]+>/g,'')}: ${f(v,0)} kJ</title></path>`;
+   y+=h+g;t+=h}return r};
+ svg.innerHTML=o+side(ins,true)+side(outs,false)}
 function story(w,r){const hm=v=>hfmt(v/(D.m*GR)*1000),Ts=Tstar(D),G=Gs(D);
- if(w.alien){if(w.melt!=null)return`At t = ${f(w.melt,0)} s the block passed the material limit of ${D.Tmelt} K. With K ≥ G the rod returns heat faster than the engine can pass it on, so no steady state exists. Load lifted: ${hm(w.y[1])}.`;
-  if(isFinite(Ts)&&Math.abs(w.y[0]-Ts)<5)return`The block holds at ${f(w.y[0],1)} K. The rod carries ${f(r.Qr,2)} kW uphill and the engine turns ${f(r.P,2)} kW of it into lift, indefinitely: a cycle that takes heat from one reservoir, the room, and delivers work. Kelvin–Planck forbids it, and balance (4) says why: the lab’s Ṡ<sub>gen</sub> is negative.`;
-  return isFinite(Ts)?`The block is moving towards T* = ${f(Ts,1)} K, where the rod’s uphill heat balances what the engine draws. Load lifted so far: ${hm(w.y[1])}.`:`No steady state: K ≥ G = ${f(G,4)} kW/K, so the block heats up without bound.`}
+ if(simT===0)return'Press Play in section 3; this paragraph follows the run.';
+ if(w.alien){if(w.melt!=null)return`At t = ${f(w.melt,0)} s the block passed the material limit of ${D.Tmelt} K. ${isFinite(Ts)?`The steady state T* = ${f(Ts,0)} K lies beyond it`:'With K ≥ G the rod returns heat faster than the engine can pass it on, so no steady state exists'}. Load lifted: ${hm(w.y[1])}.`;
+  if(isFinite(Ts)&&Math.abs(w.y[0]-Ts)<5)return`The block holds at ${V(f(w.y[0],1))} K. The rod carries ${V(f(r.Qr,2))} kW uphill and the engine turns ${V(f(r.P,2))} kW of it into lift, indefinitely: a PM2 that takes heat from one reservoir, the room, and delivers work. Kelvin–Planck forbids it (5&#8209;4), and (D3) says why: Ẇ = −T<sub>∞</sub>Ṡ<sub>gen</sub>, so the lab’s Ṡ<sub>gen</sub> is negative. The negative term is the rod’s (A1), the Clausius violation of slide 5&#8209;3.`;
+  return isFinite(Ts)?`The block is moving towards T* = ${f(Ts,1)} K, where the rod’s uphill heat (A1) balances what the engine draws (M1). Load lifted so far: ${V(hm(w.y[1]))}.`:`No steady state: K ≥ G = ${f(G,4)} kW/K, so the block heats up without bound.`}
  const frac=w.y[1]/L.X0;let s=w.stall===0?`The engine never starts: at η<sub>i</sub> = ${f(D.eta,2)} it needs a block above T<sub>∞</sub>/(1 − η<sub>i</sub>) = ${f(TI/(1-D.eta),0)} K. `:w.stall!=null?`The engine stalled at t = ${f(w.stall,0)} s, at T<sub>h</sub> = ${f(TI/(1-D.eta),1)} K, where η<sub>i</sub> equals the Carnot efficiency of what is left. `:r.P>0?'The engine is running down with the block. ':'The engine has stopped: the block is at the dead state. ';
- s+=`The load has risen ${hm(w.y[1])}, ${f(100*frac,1)} % of the block’s exergy Ξ₀ = ${f(L.X0,0)} kJ. The rod, as a leak, has destroyed ${f(100*TI*w.y[4]/L.X0,1)} % of Ξ₀; the heat exchangers ${f(100*TI*(w.y[2]+w.y[3])/L.X0,1)} %.`;return s}
+ s+=`The load has risen ${V(hm(w.y[1]))}, ${V(f(100*frac,1))} % of the block’s exergy Ξ<sub>0</sub> = ${f(L.X0,0)} kJ (D1). By (D2) and Gouy–Stodola, the rod, as a leak (C1), has destroyed ${V(f(100*TI*w.y[4]/L.X0,1))} % of Ξ<sub>0</sub>; the heat exchangers ${V(f(100*TI*(w.y[2]+w.y[3])/L.X0,1))} %.`;return s}
 function table(){const Ts=Tstar(D),rr=rates(R.y[0],D,true),hm=v=>hfmt(v/(D.m*GR)*1000);
- const rows=[['Source of the work','the room, through the rod (energy is conserved)','the block’s own internal energy','first law'],
- ['Long-term state',isFinite(Ts)&&Ts<D.Tmelt?`steady at T* = ${f(Ts,0)} K, running for ever`:'no steady state: runaway to the material limit','dead state T<sub>h</sub> = T<sub>∞</sub>, engine at rest','second law (Kelvin–Planck)'],
- ['Total work','unbounded',`at most Ξ₀ = ${f(L.X0,0)} kJ (${hm(L.X0)}); at most ${f(L.Wmp,0)} kJ (${hm(L.Wmp)}) when run at maximum power`,'second law; finite rate (5-14)'],
- ['The rod','an entropy sink: Ṡ<sub>gen,rod</sub> &lt; 0, it creates exergy','a leak: Ṡ<sub>gen,rod</sub> &gt; 0, lost work T<sub>∞</sub>∫Ṡ<sub>gen,rod</sub>','slide 5-7; Gouy–Stodola (5-12)'],
- ['Best operating point','as high an η<sub>i</sub> as the material allows; no Carnot ceiling',`η<sub>i</sub> = 1 − √(T<sub>∞</sub>/T₀) = ${f(1-Math.sqrt(TI/D.T0),3)} without a leak`,'design question 1, 2']];
+ const rows=[['Source of the work','the room, through the rod; energy is conserved','the block’s own internal energy','(B1), the first law, holds in both'],
+ ['Long-term state',isFinite(Ts)&&Ts<D.Tmelt?`steady at T* = ${f(Ts,0)} K, running for ever`:'no steady state: runaway to the material limit','dead state T<sub>h</sub> = T<sub>∞</sub>, engine at rest','(D3), Kelvin–Planck (5&#8209;4, 5&#8209;13)'],
+ ['Total work','unbounded',`at most Ξ<sub>0</sub> = ${f(L.X0,0)} kJ (${hm(L.X0)}); at most ${f(L.Wmp,0)} kJ (${hm(L.Wmp)}) when run at maximum power`,'(D2) with Ṡ<sub>gen</sub> ≥ 0 (6&#8209;15); max-power benchmark beyond the notes (D4)'],
+ ['The rod','a Clausius violation: Ṡ<sub>gen,rod</sub> &lt; 0, it creates exergy','a leak: Ṡ<sub>gen,rod</sub> &gt; 0, lost work T<sub>∞</sub>∫Ṡ<sub>gen,rod</sub>','(A1) and (C1) in (B2); slides 5&#8209;3, 5&#8209;7; Gouy–Stodola (5&#8209;12)'],
+ ['Best operating point','as high an η<sub>i</sub> as the material allows; no Carnot ceiling',`η<sub>i</sub> = 1 − √(T<sub>∞</sub>/T<sub>0</sub>) = ${f(1-Math.sqrt(TI/D.T0),3)} without a leak`,'design questions 1 and 2']];
  $('tbl').innerHTML=`<div class="scroll"><table class="tb"><thead><tr><th>Aspect</th><th>Universe R</th><th>Our universe</th><th>Decided by</th></tr></thead><tbody>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`}
 // ================= predictions and design questions =================
-function answers(){if(fc==null)fc=forecastOurs(D);const q1=fc<L.Wmp*.999?0:fc<L.X0?1:fc<L.E1?2:3;const Ts=Tstar(D);const q2=isFinite(Ts)&&Ts<D.Tmelt?1:2;return{q1,q2}}
-const FB1=['Below the max-power line: the leak and the stall cost more than finite-rate operation alone.','Between the max-power and the second-law line.','Between the second- and the first-law line.','It keeps rising.'];
-const FB2=['It would cool only if the rod were a leak, as in our universe.','It settles where the rod’s uphill heat equals what the engine draws, and stays there.','No steady state exists (K ≥ G or T* beyond the limit): it heats up until the material gives out.'];
-$('check').onclick=()=>{if(simT<4000){$('checkmsg').textContent=`Run to t ≥ 4000 s first (now ${f(simT,0)} s).`;return}const a=answers();
- for(const[k,fb,ex]of[['q1','fb1',FB1],['q2','fb2',FB2]]){const sel=document.querySelector(`input[name=${k}]:checked`),el=$(fb),want=a[k];
+// the same integration as forecastOurs, keeping the whole state for the exergy budget at the end
+function budgetOurs(d,dt=10,tend=300000){let y=[d.T0,0,0,0,0,0],t=0;while(t<tend){const r=rates(y[0],d,false);if(r.P<=0&&(d.K===0||y[0]-TI<.05))break;y=rk4(y,d,false,dt);t+=dt}return y}
+function answers(){if(fc==null)fc=forecastOurs(D);const q1=fc<L.Wmp*.999?0:fc<L.X0?1:fc<L.E1?2:3;const Ts=Tstar(D);const q2=isFinite(Ts)&&Ts<D.Tmelt?1:2;
+ const y=budgetOurs(D),sh=[y[1],TI*(y[2]+y[3]),TI*y[4],Xi(y[0],D.C)].map(v=>v/L.X0),q3=sh.indexOf(Math.max(...sh));return{q1,q2,q3,sh}}
+const FB1=['Below the max-power benchmark: the leak and the stall cost more than running at maximum power would.','Between the max-power benchmark and the exergy line Ξ<sub>0</sub>.','Between Ξ<sub>0</sub> and the energy the block gives up.','It keeps rising.'];
+const FB2=['It would cool only if the rod were a leak, as in our universe (C1).','It settles where the rod’s uphill heat (A1) equals what the engine draws (M1), and stays there.','No steady state exists (K ≥ G or T* beyond the limit): it heats up until the material gives out.'];
+const FB3=['Most of it lifts the load.','Most of it is destroyed in the heat exchangers.','Most of it is destroyed in the leaking rod.','Most of it is still in the block when the engine stalls.'];
+$('check').onclick=()=>{if(simT<4000){$('checkmsg').textContent=`Run to t ≥ 4000 s first (now ${f(simT,0)} s).`;return}const a=answers(),pc=v=>f(100*v,1);
+ for(const[k,fb,ex]of[['q1','fb1',FB1],['q2','fb2',FB2],['q3','fb3',FB3]]){const sel=document.querySelector(`input[name=${k}]:checked`),el=$(fb),want=a[k];
   if(!sel){el.className='fb on n';el.innerHTML='No answer committed.';continue}const ok=+sel.value===want;el.className='fb on '+(ok?'y':'n');
-  el.innerHTML=(ok?'Correct. ':'Not quite. The run shows: ')+ex[want]+(k==='q1'?` Forecast for this design: ${hfmt(fc/(D.m*GR)*1000)}.`:'')}$('checkmsg').textContent=''};
+  el.innerHTML=(ok?'Correct. ':'Not quite. The run shows: ')+ex[want]+(k==='q1'?` Forecast for this design: ${hfmt(fc/(D.m*GR)*1000)}.`:'')+(k==='q3'?` Forecast for this design, in % of Ξ<sub>0</sub>: load ${pc(a.sh[0])}, exchangers ${pc(a.sh[1])}, rod ${pc(a.sh[2])}, left in the block ${pc(a.sh[3])}. Each loss is T<sub>∞</sub> times the entropy its own term generated: (D2) with Gouy–Stodola (5&#8209;12).`:'')}$('checkmsg').textContent=''};
+$('checkx').onclick=()=>{const sel=document.querySelector('input[name=qx]:checked'),el=$('fbx');
+ if(!sel){el.className='fb on n';el.innerHTML='No answer committed.';return}const ok=sel.value==='1';el.className='fb on '+(ok?'y':'n');
+ el.innerHTML=(ok?'Correct. ':'Not quite. ')+'On its own the rod moves heat from cold to hot with no other change: that is the Clausius statement (5&#8209;3), and its Ṡ<sub>gen,rod</sub> &lt; 0 is the bar left of zero below. Driving the engine, it lets the machine turn heat taken at T<sub>∞</sub> alone into work, which (D3) shows needs Ṡ<sub>gen</sub> &lt; 0: that is the Kelvin–Planck statement (5&#8209;4). Energy is conserved throughout, (B1), so the first law is never broken.'};
 function dqs(){const d1=D.K===0&&!D.track,W1=d1?D.eta*D.C*(D.T0-TI/(1-D.eta)):NaN,ok1=d1&&W1>=L.Wmp*.995;
  $('dq1').className='st'+(ok1?' y':'');$('dq1').innerHTML=!d1?'Set K = 0 and choose a fixed η<sub>i</sub> first.':`Your design will lift ${hfmt(Math.max(0,W1)/(D.m*GR)*1000)} (${f(100*Math.max(0,W1)/L.Wmp,1)} % of the best fixed point). ${ok1?'✓ That is the optimum.':''}`;
  const Ts=Tstar(D),G=Gs(D),P=isFinite(Ts)?(D.track?G*(Math.sqrt(Ts)-Math.sqrt(TI))**2:D.eta*G*(Ts-TI/(1-D.eta))):NaN,ok2=isFinite(Ts)&&Ts<D.Tmelt&&P>=3;
@@ -456,36 +540,36 @@ let toT=null;function tradeoff(){const svg=$('ch3'),G=Gs(D),pts=[];for(let i=0;i
  s+=`<path d="${ok.map((p,i)=>(i?'L':'M')+fr.X(p[1]).toFixed(1)+' '+fr.Y(p[2]).toFixed(1)).join('')}" fill="none" stroke="var(--ink)" stroke-width="2"/>`;
  const Ts=Tstar(D),Pn=isFinite(Ts)&&Ts<D.Tmelt?(D.track?G*(Math.sqrt(Ts)-Math.sqrt(TI))**2:D.eta*G*(Ts-TI/(1-D.eta))):NaN,fn=(fc!=null?fc:forecastOurs(D))/L.X0*100;
  if(isFinite(Pn))s+=`<circle cx="${fr.X(Pn)}" cy="${fr.Y(fn)}" r="6" fill="var(--ink)"/><text x="${Math.min(fr.X(Pn)+9,fr.W-80)}" y="${fr.Y(fn)-9}" class="k h">your K</text>`;
- s+=`<text x="${fr.ml+6}" y="${fr.mt+14}" class="h">lift in ours, % of Ξ₀ ↑</text><text x="${fr.W-fr.mr-4}" y="${fr.Y(0)-8}" text-anchor="end" class="h">K → G</text>`;svg.innerHTML=s}
+ s+=`<text x="${fr.ml+6}" y="${fr.mt+14}" class="h">${sv('lift in ours, % of Ξ_0 ↑',12.5)}</text><text x="${fr.W-fr.mr-4}" y="${fr.Y(0)-8}" text-anchor="end" class="h">K → G</text>`;svg.innerHTML=s}
 // ================= controls =================
 function sl(id,lab,v,mn,mx,st,u,dis){return`<div><label for="${id}"><span>${lab}</span><span class="num" id="${id}v">${(+v).toFixed(st>=1?0:st>=.1?1:st>=.01?2:3)}${u}</span></label><input type="range" id="${id}" min="${mn}" max="${mx}" step="${st}" value="${v}" data-u="${u}" ${dis?'disabled':''}></div>`}
 const PRE=[['Default',{}],['Rod removed (K = 0)',{K:0}],['Best fixed point, no rod',{K:0,eta:+(1-Math.sqrt(TI/600)).toFixed(2)}],['Maximum power',{track:true}],['Runaway (K > G)',{K:.035}]];
 function controls(){$('design').innerHTML=`<div><div class="seg" role="group" aria-label="Operating mode"><button id="mF" aria-pressed="${!D.track}">Fixed η<sub>i</sub></button><button id="mT" aria-pressed="${D.track}">Track maximum power</button></div></div>${sl('eta','Operating point η<sub>i</sub>',D.eta,.05,.8,.01,'',D.track)}${sl('kk','Rod conductance K',D.K,0,.05,.001,' kW/K')}
- ${sl('t0','Block start temperature T₀',D.T0,400,900,10,' K')}<div class="mute" style="font-size:14px;align-self:center">Series conductance G = <span class="num" id="gser">${f(Gs(D),4)}</span> kW/K; R has a steady state only if K &lt; G.</div><div></div>
+ ${sl('t0','Block start temperature T<sub>0</sub>',D.T0,400,900,10,' K')}<div class="mute" style="font-size:14px;align-self:center">Series conductance G = <span class="num" id="gser">${f(Gs(D),4)}</span> kW/K; R has a steady state only if K &lt; G.</div><div></div>
  <details class="adv"><summary>More parameters: heat exchangers, block, load, material limit</summary><div class="advg">${sl('gh','Hot-side conductance G<sub>h</sub>',D.Gh,.01,.2,.005,' kW/K')}${sl('gc','Cold-side conductance G<sub>c</sub>',D.Gc,.01,.2,.005,' kW/K')}${sl('cc','Block heat capacity C',D.C,10,200,5,' kJ/K')}${sl('mm','Load m',D.m,100,2000,50,' kg')}${sl('tm','Material limit',D.Tmelt,900,3000,50,' K')}</div></details>
  <div class="pre">${PRE.map((p,i)=>`<button class="btn" data-p="${i}">${p[0]}</button>`).join('')}</div>`;
  const b=(id,k)=>{const e=$(id);e.oninput=()=>{D[k]=+e.value;$(id+'v').textContent=(+e.value).toFixed(+e.step>=1?0:+e.step>=.1?1:+e.step>=.01?2:3)+e.dataset.u;$('gser').textContent=f(Gs(D),4);changed()}};
  b('eta','eta');b('kk','K');b('t0','T0');b('gh','Gh');b('gc','Gc');b('cc','C');b('mm','m');b('tm','Tmelt');
  $('mF').onclick=()=>{D.track=false;controls();changed()};$('mT').onclick=()=>{D.track=true;controls();changed()};
  document.querySelectorAll('[data-p]').forEach(x=>x.onclick=()=>{D={...DEF,...PRE[+x.dataset.p][1]};controls();changed()})}
-function changed(){restart();dqs();table();clearTimeout(toT);toT=setTimeout(()=>{fc=forecastOurs(D);tradeoff();draw(true)},120);if(!run)draw(true)}
+function changed(){restart();$('fb3').className='fb';dqs();table();clearTimeout(toT);toT=setTimeout(()=>{fc=forecastOurs(D);tradeoff();draw(true)},120);if(!run)draw(true)}
 // ================= loop =================
-let run=!matchMedia('(prefers-reduced-motion: reduce)').matches,speed=200,last=0,lastSlow=0;
-function draw(slow){stage($('cR'),R);stage($('cO'),O);if(slow){ro($('roR'),R);ro($('roO'),O);liftChart();tempChart();explain();$('clock').textContent=`t = ${f(simT,0)} s (${f(simT/3600,2)} h)`}}
+let run=false,speed=200,last=0,lastSlow=0;
+function draw(slow){stage($('cR'),R);stage($('cO'),O);if(slow){$('hint').hidden=simT>0;ro($('roR'),R);ro($('roO'),O);liftChart();tempChart();explain();$('clock').textContent=`t = ${f(simT,0)} s (${f(simT/3600,2)} h)`}}
 function loop(now){const dtR=Math.min(.1,(now-(last||now))/1000);last=now;
  if(run){const n=Math.min(400,Math.round(speed*dtR));for(let i=0;i<n;i++){stepTwin(R,1);stepTwin(O,1);simT+=1}
   for(const w of[R,O]){const r=rates(w.y[0],D,w.alien),fq=r.Qp>0?r.Qp/r.Tp/DSC:0;w.ph=(w.ph+dtR*3*fq)%1;w.rph+=dtR*45*Math.sign(r.Qr)*(Math.abs(r.Qr)>1e-6?Math.min(1,Math.abs(r.Qr)/2+.15):0)}}
  const slow=now-lastSlow>200;if(slow)lastSlow=now;draw(slow);requestAnimationFrame(loop)}
 $('play').onclick=()=>{run=!run;$('play').textContent=run?'Pause':'Play'};
-$('restart').onclick=()=>{restart();draw(true)};
+$('restart').onclick=()=>{restart();$('fb3').className='fb';draw(true)};
 document.querySelectorAll('[data-s]').forEach(b=>{b.setAttribute('aria-pressed',+b.dataset.s===speed);b.onclick=()=>{speed=+b.dataset.s;document.querySelectorAll('[data-s]').forEach(c=>c.setAttribute('aria-pressed',c===b))}});
 $('copy').onclick=async()=>{const rows=['t_s,T_R_K,W_R_kJ,T_ours_K,W_ours_kJ'];const n=Math.min(R.hist.length,O.hist.length);for(let i=0;i<n;i++){const a=R.hist[i],b=O.hist[i];rows.push([a[0],a[1].toFixed(3),a[2].toFixed(3),b[1].toFixed(3),b[2].toFixed(3)].join(','))}
  try{await navigator.clipboard.writeText(rows.join('\n'));$('copymsg').textContent=`Copied ${n} rows (every 10 s simulated). Design: ${JSON.stringify(D)}.`}catch(e){$('copymsg').textContent='The browser refused to copy.'}};
 cols();new MutationObserver(()=>{cols();sketch();draw(true)}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{cols();draw(true)});
 const roS=new ResizeObserver(()=>{sketch();draw(true);tradeoff()});['sk','cR','cO','ch1','ch2','ch3'].forEach(id=>roS.observe($(id)));
-eqs();controls();restart();dqs();table();sketch();fc=forecastOurs(D);
-if(!run){for(let i=0;i<6000;i++){stepTwin(R,1);stepTwin(O,1);simT++}$('play').textContent='Play'}
+controls();restart();dqs();table();sketch();fc=forecastOurs(D);
+$('play').textContent='Play';
 draw(true);tradeoff();requestAnimationFrame(loop);
 }
 </script>
