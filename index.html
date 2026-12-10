@@ -229,6 +229,7 @@ svg text.h{paint-order:stroke;stroke:var(--bg);stroke-width:4px}
 .ts{height:250px;margin-top:12px}
 .xl{font-size:13.5px;color:var(--mute);margin:12px 0 4px}
 .xh{margin-top:16px}
+.xnote{font-size:14px;color:var(--mute);margin:2px 0 0}
 .sank{position:relative;height:170px;margin-top:2px}
 .sank>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .lgs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px}
@@ -473,7 +474,7 @@ function explain(){const rr=rates(R.y[0],D,true),rO=rates(O.y[0],D,false);
   h+=`<div class="dv"><p class="xl" style="margin-top:4px">Ṡ<sub>gen</sub> of (B2), term by term [W/K] · left of zero: impossible (5&#8209;7)</p>${bar('Hot exchanger',r.Sh)}${bar('Engine core',0)}${bar('Cold exchanger',r.Sc)}${bar(w.alien?'Rod, uphill':'Rod, leak',r.Sr)}${bar('Whole lab',tot,true)}</div>`;
   if(w.alien&&r.P>0)h+=`<p class="mute" style="font-size:14px;margin-top:4px">Steady-state check of (D3): −Ẇ/T<sub>∞</sub> = ${V(f(-r.P/TI*1000,2))} W/K${st?' = Ṡ<sub>gen</sub> ✓':' (reached once the block settles)'}</p>`;
   h+=`<div class="dg ts"><svg id="ts${k}" role="img" aria-label="Temperature against entropy flow"></svg></div><p class="cap">Temperature against entropy flow for (M1): the cycle rectangle spans T<sub>−</sub> to T<sub>+</sub> and Ṡ = Q̇<sub>+</sub>/T<sub>+</sub>, so its area is the power. Shaded: the temperature drops across the heat exchangers (slide 5&#8209;14).</p>`;
-  const xb=xbud(w);h+=xb.html+`<p class="story">${story(w,r)}</p>`;paint($(el),h);tsd($('ts'+k),w,r,col);sankey($('xs'+k),xb)}}
+  const xb=xbud(w),tx=story(w,r);h+=xb.html+(tx?`<p class="story">${tx}</p>`:'');paint($(el),h);tsd($('ts'+k),w,r,col);sankey($('xs'+k),xb)}}
 function tsd(svg,w,r,col){const Smax=Math.max(.5,...[R,O].map(v=>{const q=rates(v.y[0],D,v.alien);return q.Qp>0?q.Qp/q.Tp*1000:0}))*1.15,Tm=Math.max(R.y[0],O.y[0],D.T0)+40;
  const fr=frame(svg,{x:[0,Smax],y:[250,Tm],xl:'entropy flow Ṡ [W/K]'});if(!fr)return;let s=fr.s;const Sd=r.Qp>0?r.Qp/r.Tp*1000:0,x0=fr.X(0),x1=fr.X(Sd),yH=fr.Y(w.y[0]),y0=fr.Y(TI);
  if(r.Qp>0){const yp=fr.Y(r.Tp),ym=fr.Y(r.Tm),hh=v=>Math.max(0,v);s+=`<rect x="${x0}" y="${yH}" width="${x1-x0}" height="${hh(yp-yH)}" fill="var(--heat)" fill-opacity=".3"/><rect x="${x0}" y="${ym}" width="${x1-x0}" height="${hh(y0-ym)}" fill="var(--heat)" fill-opacity=".3"/><rect x="${x0}" y="${yp}" width="${x1-x0}" height="${hh(ym-yp)}" fill="${col}" fill-opacity=".22" stroke="${col}" stroke-width="2"/>`;
@@ -488,10 +489,11 @@ function xbud(w){const y=w.y,dX=L.X0-Xi(y[0],D.C),ins=[],outs=[],k=w.alien?'R':'
  if(!w.alien&&TI*y[4]>1e-6)outs.push(['Lost in the leak (C1), T<sub>∞</sub>∫Ṡ<sub>rod</sub>',TI*y[4],tint('var(--ali)')]);
  if(dX<-1e-6)outs.push(['Stored in the block',-dX,tint('var(--heat)')]);
  if(TI*(y[2]+y[3])>1e-6)outs.push(['Lost in the exchangers, T<sub>∞</sub>∫(Ṡ<sub>hot</sub>+Ṡ<sub>cold</sub>)',TI*(y[2]+y[3]),'var(--mute)']);
- const lg=(t,a)=>`<div><p class="xl">${t}</p><div class="lg">${a.length?a.map(i=>`<div><i style="background:${i[2]}"></i><span>${i[0]}: <span class="num">${V(f(i[1],0))} kJ</span></span></div>`).join(''):'<div><span>nothing yet</span></div>'}</div></div>`;
+ const lg=(t,a)=>a.length?`<div><p class="xl">${t}</p><div class="lg">${a.map(i=>`<div><i style="background:${i[2]}"></i><span>${i[0]}: <span class="num">${V(f(i[1],0))} kJ</span></span></div>`).join('')}</div></div>`:'';
+ if(!ins.length&&!outs.length)return{ins,outs,html:`<p class="xl xh">Exergy since the start: (D2) integrated, losses priced with Gouy–Stodola</p><p class="xnote">${simT===0?`At t = 0 the block holds Ξ<sub>0</sub> = ${f(L.X0,0)} kJ (D1) and no exergy has moved yet. The budget and an account of the run appear here once you press Play in section 3.`:'No exergy has moved: the engine has not started and no heat flows through the rod.'}</p>`};
  return{ins,outs,html:`<p class="xl xh">Exergy since the start: (D2) integrated, losses priced with Gouy–Stodola</p><div class="sank"><svg id="xs${k}" role="img" aria-label="Exergy since the start: supplied on the left, used on the right"></svg></div><div class="lgs">${lg('Supplied',ins)}${lg('Used',outs)}</div>`}}
 // Sankey diagram of the exergy budget, as on slide 6-22: band width is kJ, the trunk is the lab
-function sankey(svg,{ins,outs}){const W=svg.clientWidth,H=svg.clientHeight;if(!W)return;
+function sankey(svg,{ins,outs}){if(!svg)return;const W=svg.clientWidth,H=svg.clientHeight;if(!W)return;
  const si=ins.reduce((a,i)=>a+i[1],0),so=outs.reduce((a,i)=>a+i[1],0),T=Math.max(si,so),g=6,mt=24,mb=4,n=Math.max(ins.length,outs.length,1);
  const s=T>1e-9?(H-mt-mb-g*(n-1))/T:0,xa=W*.3,xb=W*.7,ym=mt+(H-mt-mb)/2,th=s*T,t0=ym-th/2;
  let o=`<text x="0" y="13" class="h">supplied</text><text x="${W}" y="13" text-anchor="end" class="h">used</text>`;
@@ -503,7 +505,7 @@ function sankey(svg,{ins,outs}){const W=svg.clientWidth,H=svg.clientHeight;if(!W
    y+=h+g;t+=h}return r};
  svg.innerHTML=o+side(ins,true)+side(outs,false)}
 function story(w,r){const hm=v=>hfmt(v/(D.m*GR)*1000),Ts=Tstar(D),G=Gs(D);
- if(simT===0)return'Press Play in section 3; this paragraph follows the run.';
+ if(simT===0)return'';
  if(w.alien){if(w.melt!=null)return`At t = ${f(w.melt,0)} s the block passed the material limit of ${D.Tmelt} K. ${isFinite(Ts)?`The steady state T* = ${f(Ts,0)} K lies beyond it`:'With K ≥ G the rod returns heat faster than the engine can pass it on, so no steady state exists'}. Load lifted: ${hm(w.y[1])}.`;
   if(isFinite(Ts)&&Math.abs(w.y[0]-Ts)<5)return`The block holds at ${V(f(w.y[0],1))} K. The rod carries ${V(f(r.Qr,2))} kW uphill and the engine turns ${V(f(r.P,2))} kW of it into lift, indefinitely: a PM2 that takes heat from one reservoir, the room, and delivers work. Kelvin–Planck forbids it (5&#8209;4), and (D3) says why: Ẇ = −T<sub>∞</sub>Ṡ<sub>gen</sub>, so the lab’s Ṡ<sub>gen</sub> is negative. The negative term is the rod’s (A1), the Clausius violation of slide 5&#8209;3.`;
   return isFinite(Ts)?`The block is moving towards T* = ${f(Ts,1)} K, where the rod’s uphill heat (A1) balances what the engine draws (M1). Load lifted so far: ${V(hm(w.y[1]))}.`:`No steady state: K ≥ G = ${f(G,4)} kW/K, so the block heats up without bound.`}
